@@ -951,7 +951,7 @@ const AG_MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','
 const AG_WD=['seg','ter','qua','qui','sex','sáb','dom'];
 const AG_ST=[['marcado','Marcado'],['filmado','Filmado'],['faturado','Faturado'],['pago','Pago']];
 const AG_TY=[['rodagem','Rodagem'],['reuniao','Reunião'],['edicao','Edição'],['pessoal','Pessoal']];
-const AG_PAL=['#3d7ff0','#3fae7a','#e0a43a','#8a6be8','#e46a5a','#2bb3c0','#c77dd6','#9aa83a','#5b8def','#d98b3a'];
+const AG_PAL=['#3d7ff0','#e0a43a','#8a6be8','#e46a5a','#2bb3c0','#c77dd6','#d98b3a','#5b8def','#b5654a','#7d8fb3'];
 const AG={view:'mes',m:{},sel:null,day:null,pv:null};
 try{AG.view=localStorage.getItem('pb.agview')||'mes'}catch{}
 const agISO=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -964,12 +964,12 @@ function agClients(y){const names=[],seen=new Set(),add=n=>{n=String(n||'').trim
  arr(secData.get('trabalhos/'+y)?.clients).forEach(c=>add(c.name));
  if(!names.length)for(const [k,v] of secData)if(k.startsWith('trabalhos/'))arr(v.clients).forEach(c=>add(c.name));
  return names}
-function agColor(j,y){if(j.ty==='pessoal')return'#5f5f5c';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
+function agColor(j,y){if(j.ty==='pessoal')return'#2f9e57';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
 /* nomes que pertencem a um cliente: marcas e eventos que filmas para ele */
 const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod'};
 function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));
  if(!c){for(const [w,n] of Object.entries(AG_ALIAS))if(new RegExp('(^|[^a-zà-ú])'+w+'([^a-zà-ú]|$)','i').test(l)){c=L.find(x=>x.toLowerCase()===n.toLowerCase())||n;break}}if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
-function agGuessType(text,k){const l=String(text||'').toLowerCase();if(k==='p'||/f[ée]rias|viagem|festa|anos |almo[çc]o|jantar|benção|bênção/.test(l))return k==='p'?'pessoal':(/f[ée]rias|viagem/.test(l)?'pessoal':'rodagem');if(/reuni|meet|call|chamada/.test(l))return'reuniao';if(/edit|colorgrad|montagem/.test(l))return'edicao';return'rodagem'}
+function agGuessType(text,k){const l=String(text||'').toLowerCase();if(k==='p'||/\bpessoal\b|f[ée]rias|fam[ií]lia|viagem/.test(l))return'pessoal';if(/reuni|meet|call|chamada/.test(l))return'reuniao';if(/edit|colorgrad|montagem/.test(l))return'edicao';return'rodagem'}
 /* passa as marcações antigas (texto por mês) para fichas com datas */
 function agMigrate(d,y){const jobs=[];
  arr(d.months).forEach((L,m)=>arr(L).forEach(r=>{const txt=String(r.d||'');const nums=(txt.match(/\d{1,2}/g)||[]).map(Number);const mons=[...txt.matchAll(/[a-zç]+/gi)].map(x=>agMonthOf(x[0])).filter(i=>i>=0);
@@ -1000,10 +1000,11 @@ function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim(
  out.c=agGuessClient(t,y);
  if(out.c){t=t.replace(new RegExp('\\s(?:com|para|da|do|de)\\s+'+out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s|,|$)','i'),' ').replace(new RegExp(out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ')}
  out.ty=agGuessType(t);
+ if(out.ty==='pessoal'){out.c='';out.v=null;out.st='';t=t.replace(/\bpessoal\b/ig,' ')}
  out.t=t.replace(/^\s*(?:de|dia|no|em)\s+/i,' ').replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(.)/,c=>c.toUpperCase());
  if(!out.t)out.t=out.c||'Trabalho';
  return out}
-function agPreviewText(p){if(!p)return'';return[p.t,p.c,p.s?agRange(p):'sem data',p.place,p.v!=null?fmtN(p.v)+' €':'',AG_ST.find(x=>x[0]===p.st)?.[1]].filter(Boolean).join(' · ')}
+function agPreviewText(p){if(!p)return'';return[p.t,p.ty==='pessoal'?'Pessoal':p.c,p.s?agRange(p):'sem data',p.place,p.v!=null?fmtN(p.v)+' €':'',p.ty==='pessoal'?'':AG_ST.find(x=>x[0]===p.st)?.[1]].filter(Boolean).join(' · ')}
 async function agAskClaude(text,y){if(!S.sample)return null;
  const today=new Date();const prompt=`Hoje é ${agISO(today.getFullYear(),today.getMonth(),today.getDate())}. O ano da agenda aberta é ${y}. Clientes conhecidos: ${agClients(y).join(', ')||'nenhum'}.
 Lê esta marcação de um videógrafo e responde SÓ com um objeto JSON, sem mais nada: {"t":"título curto","c":"cliente (um dos conhecidos, ou vazio)","ty":"rodagem|reuniao|edicao|pessoal","s":"AAAA-MM-DD","e":"AAAA-MM-DD","place":"local ou vazio","v":número ou null,"st":"marcado|filmado|faturado|pago","notes":"horas ou outros detalhes, ou vazio"}.
@@ -1023,11 +1024,11 @@ function agSide(y,jobs){const j=AG.sel&&jobs.find(x=>x.id===AG.sel);const cl=agC
   <div class="agfh"><span class="agcl" style="background:${col}">${esc(j.c||(j.ty==='pessoal'?'Pessoal':'Sem cliente'))}</span><button class="ib" data-agclose title="Fechar">×</button></div>
   <input class="agt" data-f="t" value="${esc(j.t)}" placeholder="O que é" aria-label="O que é">
   <p class="agsub">${esc(agRange(j))}${agDays(j)>1?` · ${agDays(j)} dias`:''}</p>
-  <label class="agnl">Cliente<select data-f="c">${[...new Set([...cl,...(j.c&&!cl.some(n=>n.toLowerCase()===String(j.c).toLowerCase())?[j.c]:[])])].map(n=>`<option${n.toLowerCase()===String(j.c).toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')}<option value=""${!j.c?' selected':''}>Sem cliente (vai para Outros)</option></select></label>
+  ${j.ty==="pessoal"?"":`<label class="agnl">Cliente<select data-f="c">${[...new Set([...cl,...(j.c&&!cl.some(n=>n.toLowerCase()===String(j.c).toLowerCase())?[j.c]:[])])].map(n=>`<option${n.toLowerCase()===String(j.c).toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')}<option value=""${!j.c?' selected':''}>Sem cliente (vai para Outros)</option></select></label>`}
   <div class="agl">Tipo</div><div class="agseg">${AG_TY.map(([k,l])=>`<button class="${j.ty===k?'on':''}" data-agty="${k}">${l}</button>`).join('')}</div>
   <div class="ag2"><label>De<input type="date" data-f="s" value="${esc(j.s||'')}"></label><label>Até<input type="date" data-f="e" value="${esc(j.e||j.s||'')}"></label></div>
-  <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label><label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label></div>
-  <div class="agl">Estado</div><div class="agseg st">${AG_ST.map(([k,l])=>`<button class="${(j.st||'marcado')===k?'on':''}" data-agst="${k}">${l}</button>`).join('')}</div>
+  <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label>${j.ty==="pessoal"?"":`<label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label>`}</div>
+  ${j.ty==='pessoal'?'':`<div class="agl">Estado</div><div class="agseg st">${AG_ST.map(([k,l])=>`<button class="${(j.st||'marcado')===k?'on':''}" data-agst="${k}">${l}</button>`).join('')}</div>`}
   <button class="btn sm agdel" data-agdel>Apagar</button></div>`}
  const day=AG.day,list=day?jobs.filter(x=>x.s&&x.s<=day&&(x.e||x.s)>=day):[];
  const up=jobs.filter(x=>x.s&&(x.e||x.s)>=agISO(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())).sort((a,b)=>a.s.localeCompare(b.s)).slice(0,6);
@@ -1072,7 +1073,7 @@ $('#sect').addEventListener('click',async e=>{if(homeSec!=='agenda'||!e.target.c
  if(t.closest('[data-agsend]')){agCreate($('#agq').value);return}
  const f=AG.sel&&agFind(AG.sel);
  if(f){const c=t.closest('[data-agc]');if(c){f.j.c=c.dataset.agc;secSave('agenda',f.y);renderSec();return}
-  const ty=t.closest('[data-agty]');if(ty){f.j.ty=ty.dataset.agty;secSave('agenda',f.y);renderSec();return}
+  const ty=t.closest('[data-agty]');if(ty){f.j.ty=ty.dataset.agty;if(f.j.ty==='pessoal'){f.j.c='';f.j.v=null}secSave('agenda',f.y);renderSec();return}
   const st=t.closest('[data-agst]');if(st){f.j.st=st.dataset.agst;secSave('agenda',f.y);renderSec();return}
   if(t.closest('[data-agdel]')){if(!confirmDel())return;f.d.jobs=f.d.jobs.filter(x=>x!==f.j);secSave('agenda',f.y);AG.sel=null;renderSec();return}}
  const day=t.closest('[data-agday]');if(day&&!t.closest('.agev')){AG.day=day.dataset.agday===AG.day?null:day.dataset.agday;AG.sel=null;renderSec()}
@@ -1873,7 +1874,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23e';
+const APPV='2026-12-23f';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
