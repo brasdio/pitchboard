@@ -934,7 +934,7 @@ let agNewCl=false;
 function agendaJobs(y,clients){const out=[];agNewCl=false;if(!secData.get('agenda/'+y))return out;const jobs=agJobs(y);
  const named=arr(clients).filter(c=>(c.name||'').trim());
  const outros=named.find(c=>/^outros$/i.test(c.name.trim()));
- for(const j of jobs){if(!j.auto||!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
+ for(const j of jobs){if(!(j.auto||+y>=2027)||!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
   let c=j.c&&named.find(c=>c.name.trim().toLowerCase()===String(j.c).trim().toLowerCase());
   if(!c){const l=String(j.t||'').toLowerCase();c=named.slice().sort((a,b)=>b.name.length-a.name.length).find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l+' '+String(j.c).toLowerCase()))c=named.find(c=>/wedding|casament|brasdiofilms/i.test(c.name))}
   if(!c&&j.c&&!/^outros$/i.test(String(j.c).trim())&&(agClients(String(Number(y)-1)).concat(agClients(y))).some(n=>n.toLowerCase()===String(j.c).trim().toLowerCase())&&Array.isArray(clients)){c={id:uid(),name:String(j.c).trim(),info:'',items:[],pend:false};clients.push(c);named.push(c);agNewCl=true}
@@ -1114,7 +1114,7 @@ function renderSec(){
    return `<section class="nm-sec${!list.length?' empty':''}"><h3 class="nm">${MESES[m]}${tot?`<small>${fmtN(tot)} €</small>`:''}${cur?'<em class="now">este mês</em>':''}</h3>${list.length?`<ul>${list.map(r=>{const v=vv(r.v),pl=r.k==='p'?'pessoal':'o que é';return `<li class="nr${r.k==='p'?' np':''}${r.x?' dn':''}" data-id="${esc(r.id)}" data-m="${m}"><input class="nd" data-k="d" value="${esc(r.d)}" placeholder="dia" size="${sz(r.d,'dia')}" aria-label="Dia">${!r.d||ML.test(r.d)?'':`<span class="mn">${MES_L[m]}</span>`}<input class="nx" data-k="t" value="${esc(r.t)}" placeholder="${pl}" size="${sz(r.t,pl)}" aria-label="Descrição"><input class="nv" data-k="v" value="${esc(v)}" placeholder="valor" size="${sz(v,'valor')}" aria-label="Valor"><button class="ib" data-del title="Apagar">×</button></li>`}).join('')}</ul>`:''}<div class="aadd"><button class="nadd" data-add="${m}">+ Trabalho</button><button class="nadd" data-addp="${m}">+ Pessoal</button></div></section>`}).join('')}</div>`;
   $$('.alist input',el).forEach(fitIn);
  }else if(s==='trabalhos'){
-  const jobs=agendaJobs(y,d.clients),byC={},mex=Array(12).fill(0);for(const j of jobs){(byC[j.cid]=byC[j.cid]||[]).push(j);mex[j.m]+=j.n}
+  const jobs=agendaJobs(y,d.clients),byC={},mex=Array(12).fill(0);for(const j of jobs){(byC[j.cid]=byC[j.cid]||[]).push(j);if(parseNum(d.months?.[j.m])==null)mex[j.m]+=j.n}
   for(const c of d.clients){const mo=parseNum(c.monthly)||0;if(mo>0)for(let i=0;i<12;i++)if(parseNum(d.months?.[i])==null)mex[i]+=mo}
   const ctot=c=>arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0)+(byC[c.id]||[]).reduce((b,j)=>b+j.n,0)+(parseNum(c.monthly)||0)*12;
   const cls=d.clients.filter(c=>!c.pend);if(byC.__outros)cls.push({id:'__outros',name:'Outros',info:'Trabalhos da Agenda sem cliente reconhecido',items:[],virt:1});
@@ -1123,7 +1123,7 @@ function renderSec(){
   const jobLi=j=>`<li class="nr auto" title="Vem da Agenda. Muda-o lá."><span class="nv2">${fmtN(j.n)}</span><span class="nx">${esc((j.r.d?j.r.d+' ':'')+MES_S[j.m])} · ${esc(j.r.t)}</span><span class="atag">Agenda</span></li>`;
   const card=c=>{const t=ctot(c);if(c.virt)return `<section class="ncl"><div class="nch"><span class="nn">${esc(c.name)}</span><span class="ntot">${fmtN(t)} €</span></div><p class="mute" style="margin:2px 0 6px">${esc(c.info)}</p><ul>${byC[c.id].map(jobLi).join('')}</ul></section>`;return linesCard(c,'c').replace(/<span class="ntot">[^<]*<\/span>/,`<span class="ntot">${fmtN(t)} €</span>`)+`<label class="nmon">Avença mensal<input class="nv2" data-k="monthly" value="${esc(c.monthly==null?'':fmtN(parseNum(c.monthly)))}" placeholder="—"> €${parseNum(c.monthly)>0?`<small>· ${fmtN(parseNum(c.monthly)*12)} € no ano, a Agenda não soma valores deste cliente</small>`:''}</label><div class="nshare" title="${total?Math.round(t/total*100):0}% do total por clientes"><i style="width:${t/cmax*100}%"></i><span>${total?Math.round(t/total*100):0}%</span></div><ul>${arr(c.items).map(i=>`<li class="nr" data-iid="${esc(i.id)}"><input class="nv2" data-k="v" value="${esc(fmtN(parseNum(i.v)))}" placeholder="valor"><input class="nx" data-k="desc" value="${esc(i.desc)}" placeholder="descrição (opcional)"><button class="ib" data-deli title="Apagar">×</button></li>`).join('')}${(byC[c.id]||[]).map(jobLi).join('')}</ul><button class="nadd" data-addi>+ Valor</button></section>`};
   const act=cls;
-  el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div><div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Os trabalhos novos que marcas na Agenda entram aqui sozinhos, no cliente da ficha e no mês em que começam. Sem cliente, vão para Outros. As marcações que vieram do Notion já estão nos valores e não contam outra vez.</p></div>`;
+  el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div><div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Os trabalhos da Agenda com valor entram aqui sozinhos, no cliente da ficha. Sem cliente, vão para Outros. Nos meses em que já escreveste o valor recebido, conta o teu valor. Em 2026, as marcações que vieram do Notion já estavam nos valores e não contam outra vez.</p></div>`;
   $$('.ninfo',el).forEach(auto);
  }else{
   const tot=d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);
@@ -1891,7 +1891,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23m';
+const APPV='2026-12-23n';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
