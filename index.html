@@ -807,7 +807,7 @@ function renderOrc(budgets){
  const yb=budgets.filter(p=>String(p.year)===homeOrc),wed=yb.filter(p=>p.folder==='casamentos');
  const mine=(homeOrcF?wed:yb.filter(p=>p.folder!=='casamentos')).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const fold=homeOrcF?'':`<article class="card fold" data-fold="casamentos"><div class="bw" style="background:#0e0e0e;color:#fff"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></div><div class="ci"><div><h3>Casamentos</h3><small>${wed.length} ${wed.length===1?'orçamento':'orçamentos'}</small></div></div></article>`;
- g.innerHTML=fold+mine.map(projCard).join('')+`<article class="card add" data-newo="1"><div class="bw">+</div><div class="ci"><div><h3>Novo orçamento</h3><small>Com o mesmo estilo dos anteriores</small></div></div></article>`;
+ g.innerHTML=mine.map(projCard).join('')+`<article class="card add" data-newo="1"><div class="bw">+</div><div class="ci"><div><h3>Novo orçamento</h3><small>Com o mesmo estilo dos anteriores</small></div></div></article>`+fold;
  setH(P);scaleCards();
 }
 async function addYear(){
@@ -1682,9 +1682,12 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
+const APPV='2026-12-23b';
+async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
- if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js');if(!navigator.serviceWorker.controller){const ok=await Promise.race([navigator.serviceWorker.ready.then(()=>1),new Promise(r=>setTimeout(r,4000))]);if(ok&&!sessionStorage.getItem('pb.sw')){sessionStorage.setItem('pb.sw','1');location.reload();return}}}catch{}}
+ phoneUpdateCheck();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')phoneUpdateCheck()});
+ if('serviceWorker' in navigator){try{const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});reg.update().catch(()=>{});if(!navigator.serviceWorker.controller){const ok=await Promise.race([navigator.serviceWorker.ready.then(()=>1),new Promise(r=>setTimeout(r,4000))]);if(ok&&!sessionStorage.getItem('pb.sw')){sessionStorage.setItem('pb.sw','1');location.reload();return}}}catch{}}
  GH=await IDB.get('creds');if(!GH){try{GH=JSON.parse(localStorage.getItem('pb.gh')||'null')}catch{}}
  $('#phoneBtn').hidden=false;
  if(!GH?.repo||!GH?.token){phoneSetup(true);return}
