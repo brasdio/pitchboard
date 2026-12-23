@@ -929,14 +929,17 @@ function renderSecHeader(){
 }
 const MES_S=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 /* trabalhos novos marcados na Agenda (s:true) entram sozinhos nos Trabalhos do mesmo ano */
-function agendaJobs(y,clients){const out=[];if(!secData.get('agenda/'+y))return out;const jobs=agJobs(y);
+let agNewCl=false;
+function agendaJobs(y,clients){const out=[];agNewCl=false;if(!secData.get('agenda/'+y))return out;const jobs=agJobs(y);
  const named=arr(clients).filter(c=>(c.name||'').trim());
  const outros=named.find(c=>/^outros$/i.test(c.name.trim()));
  for(const j of jobs){if(!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
   let c=j.c&&named.find(c=>c.name.trim().toLowerCase()===String(j.c).trim().toLowerCase());
   if(!c){const l=String(j.t||'').toLowerCase();c=named.slice().sort((a,b)=>b.name.length-a.name.length).find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l+' '+String(j.c).toLowerCase()))c=named.find(c=>/wedding|casament/i.test(c.name))}
+  if(!c&&j.c&&!/^outros$/i.test(String(j.c).trim())&&(agClients(String(Number(y)-1)).concat(agClients(y))).some(n=>n.toLowerCase()===String(j.c).trim().toLowerCase())&&Array.isArray(clients)){c={id:uid(),name:String(j.c).trim(),info:'',items:[],pend:false};clients.push(c);named.push(c);agNewCl=true}
   if(c&&parseNum(c.monthly)>0)continue;
   out.push({m:agD(j.s).getMonth(),r:{d:String(agD(j.s).getDate())+((j.e&&j.e!==j.s)?' a '+agD(j.e).getDate():''),t:(j.t||'')+(j.c&&!c?' ('+j.c+')':'')},n:j.v,cid:c?c.id:(outros?outros.id:'__outros')})}
+ if(agNewCl)setTimeout(()=>secSave('trabalhos',y),0);
  return out}
 function monthsHTML(d,normal,extra){
  const ex=extra||[],mv=d.months.map((v,i)=>{const a=parseNum(v),b=ex[i]||0;return a==null&&!b?null:(a||0)+b}),f=mv.filter(v=>v!=null),tot=f.reduce((a,v)=>a+v,0),max=Math.max(1,...f,normal||0),over=normal?f.filter(v=>v>normal).length:0;
@@ -964,13 +967,17 @@ const agDays=j=>!j.s?0:Math.round((agD(j.e||j.s)-agD(j.s))/864e5)+1;
 function agMonthOf(w){const t=String(w||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(let i=0;i<12;i++){const n=AG_MON[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(t.startsWith(AG_MS[i])||t===n)return i}return -1}
 function agClients(y){const names=[],seen=new Set(),add=n=>{n=String(n||'').trim();if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());names.push(n)}};
  arr(secData.get('trabalhos/'+y)?.clients).forEach(c=>add(c.name));
- if(!names.length)for(const [k,v] of secData)if(k.startsWith('trabalhos/'))arr(v.clients).forEach(c=>add(c.name));
+ for(const [k,v] of secData)if(k.startsWith('trabalhos/'))arr(v.clients).forEach(c=>add(c.name));
+ add('A.rte Visuals');
  return names}
 function agColor(j,y){if(j.ty==='pessoal')return'#2f9e57';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
 /* nomes que pertencem a um cliente: marcas e eventos que filmas para ele */
 function agRetainer(name,y){if(!name)return 0;const c=arr(secData.get('trabalhos/'+y)?.clients).find(c=>String(c.name||'').trim().toLowerCase()===String(name).trim().toLowerCase());return parseNum(c?.monthly)||0}
-const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod','lisboa racket centre':'LRC','lisboa racket center':'LRC','racket centre':'LRC'};
-function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));
+const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod','lisboa racket centre':'LRC','lisboa racket center':'LRC','racket centre':'LRC','rafa':'A.rte Visuals','a.rte':'A.rte Visuals','arte visuals':'A.rte Visuals'};
+function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);
+ if(/casament|wedding/.test(l)&&/(^|[^a-zà-ú])(rafa|a\.?\s?rte)([^a-zà-ú]|$)/.test(l))return L.find(n=>/^a\.?\s?rte/i.test(n))||'A.rte Visuals';
+ if(/casament\w*\s+d[eoa]s?\s/.test(l+' '))return L.find(n=>/wedding|casament/i.test(n))||'Weddings';
+ let c=L.find(n=>l.includes(n.toLowerCase()));
  if(!c){for(const [w,n] of Object.entries(AG_ALIAS))if(new RegExp('(^|[^a-zà-ú])'+w+'([^a-zà-ú]|$)','i').test(l)){c=L.find(x=>x.toLowerCase()===n.toLowerCase())||n;break}}if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
 function agGuessType(text,k){const l=String(text||'').toLowerCase();if(k==='p'||/\bpessoal\b|f[ée]rias|fam[ií]lia|viagem/.test(l))return'pessoal';if(/reuni|meet|call|chamada/.test(l))return'reuniao';if(/edi[çc][ãa]o|editar|edit|colorgrad|color grading|montagem/.test(l))return'edicao';return'rodagem'}
 /* passa as marcações antigas (texto por mês) para fichas com datas */
@@ -981,7 +988,7 @@ function agMigrate(d,y){const jobs=[];
   jobs.push({id:r.id||uid(),t:String(r.t||''),c:r.k==='p'?'':agGuessClient(r.t,y),ty:agGuessType(r.t,r.k),s,e,m:s?undefined:m,place:'',v:v||null,st:r.x?'filmado':'marcado',notes:rest,auto:!!r.s})}));
  return jobs}
 function agJobs(y){const d=secDoc('agenda',y);let ch=false;if(!Array.isArray(d.jobs)){d.jobs=agMigrate(d,y);ch=true}
- for(const j of d.jobs){if(!j.c&&j.ty!=='pessoal'){const g=agGuessClient((j.t||'')+' '+(j.place||''),y);if(g){j.c=g;ch=true}}}
+ for(const j of d.jobs){const al=AG_ALIAS[String(j.c||'').trim().toLowerCase()];if(al&&al!==j.c){j.c=al;ch=true}if(!j.c&&j.ty!=='pessoal'){const g=agGuessClient((j.t||'')+' '+(j.place||''),y);if(g){j.c=g;ch=true}}}
  if(ch)secSave('agenda',y);return d.jobs}
 function agFind(id){for(const [k,v] of secData)if(k.startsWith('agenda/')&&Array.isArray(v.jobs)){const j=v.jobs.find(x=>x.id===id);if(j)return{j,y:k.split('/')[1],d:v}}return null}
 /* lê frases como "de 5 a 8 janeiro filmar Hyatt com BasicMethod em Vilamoura, 1200" */
@@ -1001,6 +1008,7 @@ function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim(
  if((m=cut(/(?:,|\bvalor\b|\bpor\b|\bpre[çc]o\b)?\s*(\d[\d.\s]*(?:,\d+)?)\s*(?:€|euros?)?\s*$/i))){const n=parseNum(m[1].replace(/\s/g,''));if(n!=null&&n>=10)out.v=n;else t+=m[0]}
  if((m=t.match(/\s(?:em|no|na|nos|nas)\s+([^,]+?)(?=\s+com\s|,|$|\s+por\s)/i))){out.place=m[1].trim();t=t.replace(m[0],' ')}
  out.c=agGuessClient(t,y);
+ if(!out.c&&(m=t.match(/\s(?:com|para)\s+(?:[ao]s?\s+)?([A-ZÀ-Ú][^\s,]*(?:\s+[A-ZÀ-Ú][^\s,]*){0,2})/))){out.c=m[1].trim();t=t.replace(m[0],' ')}
  if(out.c){t=t.replace(new RegExp('\\s(?:com|para|da|do|de)\\s+'+out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s|,|$)','i'),' ').replace(new RegExp(out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ')}
  out.ty=agGuessType(t);
  if(agRetainer(out.c,y))out.v=null;
@@ -1879,7 +1887,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23i';
+const APPV='2026-12-23j';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
