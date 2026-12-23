@@ -920,7 +920,7 @@ function secNav(){$$('#secNav button').forEach(b=>b.classList.toggle('on',b.data
 function renderSecYears(){
  $('#hhL').innerHTML=`<h1>${SECS[homeSec]}</h1><p>Escolhe o ano.</p>`;$('#hhB').innerHTML=`<button class="btn" data-sy="new">+ Novo ano</button>`;
  const g=$('#plist');g.classList.add('brands');
- g.innerHTML=secYears(homeSec).map(y=>{const d=secDoc(homeSec,y);let sub='';if(homeSec==='agenda'){const n=Array.isArray(d.jobs)?d.jobs.length:d.months.reduce((a,l)=>a+l.length,0);sub=n+(n===1?' marcação':' marcações')}else if(homeSec==='trabalhos'){const t=(d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.clients.reduce((a,c)=>a+arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0),0))+agendaJobs(y,d.clients).reduce((a,j)=>a+j.n,0);sub=t?fmtN(t)+' €':'Sem valores'}else{const t=d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);sub=t?fmtN(t)+' €':'Sem valores'}return `<article class="card" data-secy="${esc(y)}"><div class="bw" style="background:#0e0e0e;color:#fff"><b style="font-size:40px;letter-spacing:.02em">${esc(y)}</b></div><div class="ci"><div><h3>${esc(y)}</h3><small>${esc(sub)}</small></div></div></article>`}).join('')+`<article class="card add" data-sy="new"><div class="bw">+</div><div class="ci"><div><h3>Novo ano</h3></div></div></article>`;
+ g.innerHTML=secYears(homeSec).map(y=>{const d=secDoc(homeSec,y);let sub='';if(homeSec==='agenda'){const n=Array.isArray(d.jobs)?d.jobs.length:d.months.reduce((a,l)=>a+l.length,0);sub=n+(n===1?' marcação':' marcações')}else if(homeSec==='trabalhos'){const t=d.clients.reduce((a,c)=>a+arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0)+(parseNum(c.monthly)||0)*12,0)+agendaJobs(y,d.clients).reduce((a,j)=>a+j.n,0);sub=t?fmtN(t)+' €':'Sem valores'}else{const t=d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);sub=t?fmtN(t)+' €':'Sem valores'}return `<article class="card" data-secy="${esc(y)}"><div class="bw" style="background:#0e0e0e;color:#fff"><b style="font-size:40px;letter-spacing:.02em">${esc(y)}</b></div><div class="ci"><div><h3>${esc(y)}</h3><small>${esc(sub)}</small></div></div></article>`}).join('')+`<article class="card add" data-sy="new"><div class="bw">+</div><div class="ci"><div><h3>Novo ano</h3></div></div></article>`;
 }
 function renderSecHeader(){
  const L=$('#hhL'),B=$('#hhB');
@@ -1896,7 +1896,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23p';
+const APPV='2026-12-23q';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
