@@ -1,6 +1,6 @@
 /* Pitchboard no telemóvel: guarda a app para abrir sem rede e vai buscar as imagens (/_blob/…) ao repositório privado do GitHub. */
-/* versão 2 */
-const BLOBS='pb-blobs',SHELL='pb-shell-v2';
+/* versão 3: a página vem direto do GitHub, sem esperar pela cópia em cache do GitHub Pages */
+const BLOBS='pb-blobs',SHELL='pb-shell-v3';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pb-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 function creds(){return new Promise(res=>{const r=indexedDB.open('pitchboard-gh',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
@@ -16,9 +16,17 @@ async function blob(id){
  if(!r.ok)return new Response('',{status:r.status});
  const u=new Uint8Array(await r.arrayBuffer()),res=new Response(u,{headers:{'Content-Type':sniff(u),'Cache-Control':'max-age=31536000'}});
  await c.put(key,res.clone());return res}
+async function fresh(req,scope){
+ try{const owner=self.location.hostname.split('.')[0],repo=scope.split('/').filter(Boolean)[0]||(owner+'.github.io'),cr=await creds();
+  const h={Accept:'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'};if(cr&&cr.token)h.Authorization='Bearer '+cr.token;
+  const r=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/index.html?ref=main&t='+Date.now(),{headers:h,cache:'no-store'});
+  if(r.ok){const res=new Response(await r.arrayBuffer(),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});caches.open(SHELL).then(x=>x.put(scope,res.clone()));return res}
+ }catch{}
+ return fetch(req,{cache:'no-store'}).then(r=>{if(r.ok){const c=r.clone();caches.open(SHELL).then(x=>x.put(req,c))}return r}).catch(()=>caches.match(req).then(m=>m||caches.match(scope)))}
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
  if(u.pathname.startsWith('/_blob/')){e.respondWith(blob(u.pathname.slice(7)));return}
  const scope=new URL(self.registration.scope).pathname;if(!u.pathname.startsWith(scope))return;
+ if(u.pathname===scope||u.pathname===scope+'index.html'){e.respondWith(fresh(e.request,scope));return}
  e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const c=r.clone();caches.open(SHELL).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match(scope))));
 });
