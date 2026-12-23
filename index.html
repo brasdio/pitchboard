@@ -27,6 +27,7 @@ button{cursor:pointer}
 .agav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.agav span{font-size:12px;color:var(--mute);border:1px solid var(--line,rgba(127,127,127,.25));border-left:3px solid var(--c);border-radius:6px;padding:3px 8px}.agav b{font-weight:500;color:inherit}
 .ndiff{border:1px solid #d9822b;background:rgba(217,130,43,.08);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px}.ndiff b{font-weight:600}.ndiff ul{margin:6px 0 0;padding-left:18px}.ndiff li{margin:3px 0;color:var(--mute)}
 .agnotes{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line,rgba(127,127,127,.25));background:transparent;color:inherit;margin-top:4px}
+.sv{position:relative;padding-left:13px;color:var(--mute);font-size:12px;white-space:nowrap}.sv::before{content:'';position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#3d9a5b}.sv.busy::before{background:#e0912f;animation:svp 1s infinite}.sv.warn::before{background:#e0912f}.sv.err{color:#c0392b}.sv.err::before{background:#c0392b}@keyframes svp{50%{opacity:.3}}#savest{display:inline-block;margin-top:6px}
 </style>
 </head>
 <body>
@@ -336,7 +337,7 @@ input[type=color]{width:36px;height:30px;border:1px solid var(--line);border-rad
 }
 
 @media(max-width:600px){
- #status{display:none}#ptitle{order:-1;flex:1 1 100%;min-width:0;font-size:16px}#pages input{display:none}
+ #status{display:block;font-size:11px;order:5;flex:1 1 100%}#ptitle{order:-1;flex:1 1 100%;min-width:0;font-size:16px}#pages input{display:none}
  #home{padding:24px 14px 96px}
  .nt input,.nt textarea,.nt select{font-size:16px}
  .nm-sec .nr{flex-wrap:wrap;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--line)}
@@ -679,16 +680,16 @@ function subscribeAll(db,slow){
  route();
 }
 function persist(p){if(S.mode==='cloud')return S.db.collection('projects').doc(p.id).set(clone(p)).catch(e=>toast('Não foi possível guardar: '+(e?.message||e?.code)));list.set(p.id,p);saveLocal();return Promise.resolve()}
-function setStatus(s){$('#status').textContent=s}
-function touch(){if(!P)return;P.updatedAt=Date.now();dirty=true;setStatus('A guardar…');clearTimeout(saveT);saveT=setTimeout(flush,700);thumbsSoon()}
+function setStatus(s){svUI()}
+function touch(){if(!P)return;P.updatedAt=Date.now();dirty=true;SV.keys.add('proj');setStatus('A guardar…');clearTimeout(saveT);saveT=setTimeout(flush,700);thumbsSoon()}
 async function flush(){
  if(!P)return;if(saving){again=true;return}
  saving=true;const data=clone(P);dirty=false;
  try{
   if(S.mode==='cloud'){if(JSON.stringify(data).length>240000)toast('Este projeto está muito grande. Divide o guião ou o storyboard noutro projeto.');await S.db.collection('projects').doc(data.id).set(data)}
   else{list.set(data.id,data);saveLocal()}
-  setStatus('Guardado');
- }catch(e){dirty=true;setStatus('Erro ao guardar');toast(e?.code==='quota_exceeded'?'O armazenamento está cheio: remove projetos ou imagens.':'Não foi possível guardar: '+(e?.message||e?.code||e))}
+  SV.err='';SV.t=Date.now();if(!dirty)SV.keys.delete('proj');setStatus('Guardado');
+ }catch(e){dirty=true;SV.err='erro ao guardar';SV.keys.delete('proj');setStatus('Erro ao guardar');toast(e?.code==='quota_exceeded'?'O armazenamento está cheio: remove projetos ou imagens.':'Não foi possível guardar: '+(e?.message||e?.code||e))}
  saving=false;if(again){again=false;flush()}
 }
 function onRemote(){
@@ -909,6 +910,17 @@ function secDoc(s,y){const k=sKey(s,y);if(!secData.has(k))secData.set(k,{});cons
  else if(s==='trabalhos'){d.clients=arr(d.clients);d.months=m12(d.months);if(d.note==null)d.note='Valor recebido em cada mês do ano.'}
  else{d.cats=arr(d.cats);d.notes=arr(d.notes);d.months=m12(d.months);if(d.note==null)d.note='Valor gasto em cada mês do ano.';if(d.normal==null)d.normal=800}
  return d}
+const SV={keys:new Set(),tok:{},err:'',t:0};
+const hhmm=t=>new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+function svUI(){const els=[document.getElementById('savest'),document.getElementById('status')].filter(Boolean);if(!els.length)return;
+ let c='ok',t='';
+ if(SV.err){c='err';t='Não guardou: '+SV.err}
+ else if(SV.keys.size){c='busy';t='A guardar…'}
+ else if(!SV.t){for(const el of els){el.textContent='';el.className=''}return}
+ else if(typeof STANDALONE!=='undefined'&&STANDALONE&&S.db?.pending){const p=S.db.pending();if(p){c='busy';t='Guardado no telemóvel · a enviar…'}else if(ghSt.err){c='warn';t='Guardado no telemóvel · sem rede, envia quando puder'}else{t='Guardado e enviado · '+hhmm(Math.max(SV.t,ghSt.last||0))}}
+ else if(typeof BR!=='undefined'&&BR.cfg?.token){if(BR.err){c='warn';t='Guardado no Mac · '+BR.err}else if((BR.lastOk||0)>=SV.t){t='Guardado e enviado para o telemóvel · '+hhmm(SV.t)}else{c='busy';t='Guardado no Mac · a enviar para o telemóvel…'}}
+ else t='Guardado · '+hhmm(SV.t);
+ for(const el of els){el.className='sv '+c;el.textContent=t;el.title=t}}
 const AGH=new Map();
 const agJH=j=>{const c={...j};delete c.u;return hashOf(c)};
 function agPrime(d){if(d&&Array.isArray(d.jobs))for(const j of d.jobs)if(j&&j.id)AGH.set(j.id,agJH(j))}
@@ -921,8 +933,8 @@ function agMerge(a,b){if(!a||!Array.isArray(a.jobs))return b;if(!b||!Array.isArr
  const cut=Date.now()-60*864e5;for(const k in del)if(del[k]<cut)delete del[k];
  const base=(b.updatedAt||0)>=(a.updatedAt||0)?b:a;
  return{...base,jobs:[...m.values()].filter(j=>!(del[j.id]&&del[j.id]>=(j.u||0))),del,updatedAt:Math.max(a.updatedAt||0,b.updatedAt||0)}}
-function secSave(s,y){const k=sKey(s,y);if(s==='agenda')agStamp(secData.get(k));clearTimeout(secSaveT[k]);secSaveT[k]=setTimeout(async()=>{if(secSaving[k]){secSave(s,y);return}secSaving[k]=true;const d=clone(secData.get(k));d.updatedAt=Date.now();secData.get(k).updatedAt=d.updatedAt;
- try{if(S.mode==='cloud')await S.db.collection(s).doc(String(y)).set(d);else localStorage.setItem('pitchboard.'+k,JSON.stringify(d))}catch(e){toast('Não foi possível guardar: '+(e?.message||e?.code))}secSaving[k]=false},600)}
+function secSave(s,y){const k=sKey(s,y);if(s==='agenda')agStamp(secData.get(k));SV.keys.add(k);svUI();const svTok={};SV.tok[k]=svTok;clearTimeout(secSaveT[k]);secSaveT[k]=setTimeout(async()=>{if(secSaving[k]){secSave(s,y);return}secSaving[k]=true;const d=clone(secData.get(k));d.updatedAt=Date.now();secData.get(k).updatedAt=d.updatedAt;
+ try{if(S.mode==='cloud')await S.db.collection(s).doc(String(y)).set(d);else localStorage.setItem('pitchboard.'+k,JSON.stringify(d));SV.err='';SV.t=Date.now()}catch(e){SV.err=String(e?.message||e?.code||'erro');toast('Não foi possível guardar: '+SV.err)}secSaving[k]=false;if(SV.tok[k]===svTok)SV.keys.delete(k);svUI()},600)}
 function secLoadLocal(){for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);for(const s in SECS)if(k?.startsWith('pitchboard.'+s+'/'))try{secData.set(k.slice(11),JSON.parse(localStorage.getItem(k)))}catch{}}}
 function secSubscribe(db){for(const s in SECS)db.collection(s).onSnapshot(snap=>{let ch=false;for(const c of snap.docChanges()){const k=sKey(s,c.doc.id);if(c.type==='removed'){secData.delete(k);ch=true;continue}const d=c.doc.data(),cur=secData.get(k);if(s==='agenda'&&cur&&Array.isArray(cur.jobs)&&Array.isArray(d?.jobs)){const mg=agMerge(clone(cur),clone(d));if(hashOf(mg.jobs)!==hashOf(cur.jobs)||hashOf(mg.del||{})!==hashOf(cur.del||{})){secData.set(k,mg);agPrime(mg);ch=true}if(hashOf(mg.jobs)!==hashOf(d.jobs)||hashOf(mg.del||{})!==hashOf(d.del||{}))secSave(s,c.doc.id);continue}if(!cur||(d.updatedAt||0)>(cur.updatedAt||0)){secData.set(k,clone(d));if(s==='agenda')agPrime(d);ch=true}}if(ch&&view==='home'&&homeSec===s&&!$('#sect').contains(document.activeElement)){if(homeSecY)renderSec();else renderSecYears()}},()=>{})}
 const parseNum=v=>{if(typeof v==='number')return v;let t=String(v??'').trim().toLowerCase().replace(/[€\s]/g,'');if(!t)return null;let k=1;if(/k$/.test(t)){k=1000;t=t.slice(0,-1)}if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=parseFloat(t);return Number.isFinite(n)?n*k:null};
@@ -938,9 +950,9 @@ function renderSecYears(){
 }
 function renderSecHeader(){
  const L=$('#hhL'),B=$('#hhB');
- if(homeSec==='agenda'){L.innerHTML=`<h1>Agenda</h1>`;B.innerHTML='';return}
- L.innerHTML=`<button class="crumb" data-back-sec>← ${SECS[homeSec]}</button><h1>${SECS[homeSec]} ${esc(homeSecY)}</h1><p>${homeSec==='agenda'?'Rodagens, reuniões e dias pessoais.':homeSec==='trabalhos'?'O que faturaste a cada cliente e o que recebeste em cada mês.':'Notas fiscais, gastos por categoria e por mês.'}</p>`;
- B.innerHTML='';
+ if(homeSec==='agenda'){L.innerHTML=`<h1>Agenda</h1><span id="savest"></span>`;B.innerHTML='';svUI();return}
+ L.innerHTML=`<button class="crumb" data-back-sec>← ${SECS[homeSec]}</button><h1>${SECS[homeSec]} ${esc(homeSecY)}</h1><p>${homeSec==='agenda'?'Rodagens, reuniões e dias pessoais.':homeSec==='trabalhos'?'O que faturaste a cada cliente e o que recebeste em cada mês.':'Notas fiscais, gastos por categoria e por mês.'}</p><span id="savest"></span>`;
+ B.innerHTML='';svUI();
 }
 const MES_S=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 /* trabalhos novos marcados na Agenda (s:true) entram sozinhos nos Trabalhos do mesmo ano */
@@ -1845,7 +1857,7 @@ const IDB={d:null,open(){return this.d||(this.d=new Promise((res,rej)=>{const r=
  async get(k){try{const d=await this.open();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)})}catch{return undefined}},
  async set(k,v){try{const d=await this.open();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r})}catch{}}};
 let GH=null;const ghSt={msg:'',err:'',last:0};
-function ghNote(){const b=$('#phoneBtn');if(!b)return;b.classList.toggle('warn',!!ghSt.err);b.title=ghSt.err||ghSt.msg||''}
+function ghNote(){svUI();const b=$('#phoneBtn');if(!b)return;b.classList.toggle('warn',!!ghSt.err);b.title=ghSt.err||ghSt.msg||''}
 async function ghApi(method,path,body,raw){
  try{const r=await fetch('https://api.github.com/repos/'+GH.repo+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+GH.token,Accept:raw?'application/vnd.github.raw':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   if(raw)return{code:r.status,r};let j=null;try{j=await r.json()}catch{}return{code:r.status,j}}catch(e){return{code:0,err:String(e?.message||e)}}}
@@ -1903,7 +1915,7 @@ function makeGhDb(){
   collection:col=>({doc:id=>ref(col+'/'+id),onSnapshot(cb){const u=add(L.col,col,cb);const ks=[...docs.keys()].filter(k=>k.startsWith(col+'/'));if(ks.length||loaded)setTimeout(()=>cb({docChanges:()=>ks.filter(k=>docs.has(k)).map(k=>({type:'added',doc:{id:k.split('/').pop(),data:()=>clone(docs.get(k).data)}})),metadata:{fromCache:!loaded}}));return u}}),
   doc:k=>ref(k),
   async init(){const c=await IDB.get('docs'),p=await IDB.get('pend');if(c)for(const k in c)docs.set(k,c[k]);if(p)for(const k in p)pend.set(k,p[k])},
-  pull,push:()=>pushSoon(0)};
+  pull,push:()=>pushSoon(0),pending:()=>pend.size};
  setInterval(()=>{if(document.visibilityState==='visible'){pull();if(pend.size)pushSoon(0)}},20000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
  addEventListener('online',()=>{pull();pushSoon(0)});
@@ -1916,7 +1928,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23y';
+const APPV='2026-12-23z';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
@@ -1967,7 +1979,7 @@ async function brGh(method,path,body,o={}){
 }
 const brSave=()=>S.desk.fs.writeFile(BR.dir+'/sincronizacao.json',JSON.stringify(BR.st),'utf8').catch(()=>{});
 function brSoon(ms){clearTimeout(BR.timer);BR.timer=setTimeout(brSync,ms??4000)}
-let brSaid='';function brUI(){if(BR.err&&BR.err!==brSaid){brSaid=BR.err;toast('Telemóvel: '+BR.err)}else if(!BR.err&&!BR.running)brSaid='';const b=$('#phoneBtn');if(b){b.classList.toggle('warn',!!BR.err);b.title=BR.err||BR.msg||''}const m=$('#brMsg');if(m)m.textContent=BR.err?'⚠ '+BR.err:BR.msg}
+let brSaid='';function brUI(){svUI();if(BR.err&&BR.err!==brSaid){brSaid=BR.err;toast('Telemóvel: '+BR.err)}else if(!BR.err&&!BR.running)brSaid='';const b=$('#phoneBtn');if(b){b.classList.toggle('warn',!!BR.err);b.title=BR.err||BR.msg||''}const m=$('#brMsg');if(m)m.textContent=BR.err?'⚠ '+BR.err:BR.msg}
 async function brInit(){
  const d=S.desk;if(!d?.fs||!d?.permissions)return;
  try{BR.perm=await d.permissions.state('full-access')}catch{BR.perm='unavailable'}
@@ -1993,7 +2005,7 @@ async function brSync(){
  if(!BR.ready||!BR.cfg.repo||!BR.cfg.token)return;
  if(BR.running){BR.again=true;return}
  if(SYNC_COLS.some(c=>!BR.loaded.has(c))){brSoon(3000);return}
- BR.running=true;BR.err='';BR.msg='A sincronizar…';brUI();let more=false,row=0;const fails=[];
+ BR.running=true;BR.t0=Date.now();BR.err='';BR.msg='A sincronizar…';brUI();let more=false,row=0;const fails=[];
  const failed=(k,e)=>{fails.push(k+': '+(e?.message||e));if(++row>=3)throw e};
  try{
   const t=await brGh('GET','/git/trees/main?recursive=1');let tree=[];
@@ -2043,7 +2055,7 @@ async function brSync(){
   BR.msg=`Sincronizado às ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`+(pulled?` · ${pulled} alteraç${pulled===1?'ão':'ões'} do telemóvel`:'')+(lost?` · ${lost} ${lost===1?'imagem não abriu e não foi enviada':'imagens não abriram e não foram enviadas'}`:'');
   if(fails.length)BR.err=`${fails.length} por enviar, volto a tentar sozinha (${fails[0]})`;
  }catch(e){BR.err='Sem sincronizar: '+(e?.message||e)}
- BR.running=false;brUI();
+ if(!BR.err)BR.lastOk=BR.t0;BR.running=false;brUI();
  if(BR.again||more){BR.again=false;brSoon(more?800:2000)}
 }
 const APP_FILES=[['pb-app.txt','index.html'],['sw.js','sw.js'],['manifest.webmanifest','manifest.webmanifest'],['apple-touch-icon.png','apple-touch-icon.png'],['icon-512.png','icon-512.png']];
