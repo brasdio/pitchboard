@@ -189,6 +189,7 @@ body.phone #instBtn{display:none}
 .alist .nr .ib{opacity:0;vertical-align:middle}.alist .nr:hover .ib,.alist .nr:focus-within .ib{opacity:1}
 .alist .aadd{display:none;gap:2px;margin:2px 0 0 18px}.alist .nm-sec:hover .aadd,.alist .nm-sec:focus-within .aadd{display:flex}.alist .nv::placeholder{color:transparent}.alist .nr:hover .nv::placeholder,.alist .nv:focus::placeholder{color:var(--mute)}.alist .aadd .nadd{padding:3px 6px}
 @media(hover:none){.alist .aadd{display:flex;opacity:.7}.alist .nr .ib{opacity:.6}}
+.nmon{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:2px 0 6px}.nmon input{width:80px}.nmon small{font-size:12px}
 .nempty{margin:2px 4px 4px;color:var(--mute);font-size:13px}
 .aadd{display:flex;gap:2px;margin-top:4px;opacity:.0;transition:opacity .15s}.nm-sec:hover .aadd,.nm-sec:focus-within .aadd,.nm-sec.empty .aadd{opacity:1}.aadd .nadd{padding:4px 6px}
 @media(hover:none){.aadd{opacity:1}.agrid .nr .ib{opacity:1}}
@@ -934,6 +935,7 @@ function agendaJobs(y,clients){const out=[];if(!secData.get('agenda/'+y))return 
  for(const j of jobs){if(!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
   let c=j.c&&named.find(c=>c.name.trim().toLowerCase()===String(j.c).trim().toLowerCase());
   if(!c){const l=String(j.t||'').toLowerCase();c=named.slice().sort((a,b)=>b.name.length-a.name.length).find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l+' '+String(j.c).toLowerCase()))c=named.find(c=>/wedding|casament/i.test(c.name))}
+  if(c&&parseNum(c.monthly)>0)continue;
   out.push({m:agD(j.s).getMonth(),r:{d:String(agD(j.s).getDate())+((j.e&&j.e!==j.s)?' a '+agD(j.e).getDate():''),t:(j.t||'')+(j.c&&!c?' ('+j.c+')':'')},n:j.v,cid:c?c.id:(outros?outros.id:'__outros')})}
  return out}
 function monthsHTML(d,normal,extra){
@@ -966,6 +968,7 @@ function agClients(y){const names=[],seen=new Set(),add=n=>{n=String(n||'').trim
  return names}
 function agColor(j,y){if(j.ty==='pessoal')return'#2f9e57';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
 /* nomes que pertencem a um cliente: marcas e eventos que filmas para ele */
+function agRetainer(name,y){if(!name)return 0;const c=arr(secData.get('trabalhos/'+y)?.clients).find(c=>String(c.name||'').trim().toLowerCase()===String(name).trim().toLowerCase());return parseNum(c?.monthly)||0}
 const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod','lisboa racket centre':'LRC','lisboa racket center':'LRC','racket centre':'LRC'};
 function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));
  if(!c){for(const [w,n] of Object.entries(AG_ALIAS))if(new RegExp('(^|[^a-zà-ú])'+w+'([^a-zà-ú]|$)','i').test(l)){c=L.find(x=>x.toLowerCase()===n.toLowerCase())||n;break}}if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
@@ -1000,6 +1003,7 @@ function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim(
  out.c=agGuessClient(t,y);
  if(out.c){t=t.replace(new RegExp('\\s(?:com|para|da|do|de)\\s+'+out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s|,|$)','i'),' ').replace(new RegExp(out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ')}
  out.ty=agGuessType(t);
+ if(agRetainer(out.c,y))out.v=null;
  if(out.ty==='pessoal'){out.c='';out.v=null;out.st='';t=t.replace(/\bpessoal\b/ig,' ')}
  out.t=t.replace(/^\s*(?:de|dia|no|em)\s+/i,' ').replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(.)/,c=>c.toUpperCase());
  if(!out.t)out.t=out.c||'Trabalho';
@@ -1027,7 +1031,7 @@ function agSide(y,jobs){const j=AG.sel&&jobs.find(x=>x.id===AG.sel);const cl=agC
   ${j.ty==="pessoal"?"":`<label class="agnl">Cliente<select data-f="c">${[...new Set([...cl,...(j.c&&!cl.some(n=>n.toLowerCase()===String(j.c).toLowerCase())?[j.c]:[])])].map(n=>`<option${n.toLowerCase()===String(j.c).toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')}<option value=""${!j.c?' selected':''}>Sem cliente (vai para Outros)</option></select></label>`}
   <div class="agl">Tipo</div><div class="agseg">${AG_TY.map(([k,l])=>`<button class="${j.ty===k?'on':''}" data-agty="${k}">${l}</button>`).join('')}</div>
   <div class="ag2"><label>De<input type="date" data-f="s" value="${esc(j.s||'')}"></label><label>Até<input type="date" data-f="e" value="${esc(j.e||j.s||'')}"></label></div>
-  <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label>${j.ty==="pessoal"?"":`<label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label>`}</div>
+  <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label>${j.ty==="pessoal"||agRetainer(j.c,(j.s||homeSecY).slice(0,4))?"":`<label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label>`}</div>
   ${j.ty==='pessoal'?'':`<div class="agl">Estado</div><div class="agseg st">${AG_ST.map(([k,l])=>`<button class="${(j.st||'marcado')===k?'on':''}" data-agst="${k}">${l}</button>`).join('')}</div>`}
   <button class="btn sm agdel" data-agdel>Apagar</button></div>`}
  const day=AG.day,list=day?jobs.filter(x=>x.s&&x.s<=day&&(x.e||x.s)>=day):[];
@@ -1099,12 +1103,13 @@ function renderSec(){
   $$('.alist input',el).forEach(fitIn);
  }else if(s==='trabalhos'){
   const jobs=agendaJobs(y,d.clients),byC={},mex=Array(12).fill(0);for(const j of jobs){(byC[j.cid]=byC[j.cid]||[]).push(j);mex[j.m]+=j.n}
-  const ctot=c=>arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0)+(byC[c.id]||[]).reduce((b,j)=>b+j.n,0);
+  for(const c of d.clients){const mo=parseNum(c.monthly)||0;if(mo>0)for(let i=0;i<12;i++)mex[i]+=mo}
+  const ctot=c=>arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0)+(byC[c.id]||[]).reduce((b,j)=>b+j.n,0)+(parseNum(c.monthly)||0)*12;
   const cls=d.clients.filter(c=>!c.pend);if(byC.__outros)cls.push({id:'__outros',name:'Outros',info:'Trabalhos da Agenda sem cliente reconhecido',items:[],virt:1});
   const total=cls.reduce((a,c)=>a+ctot(c),0),mtot=d.months.reduce((a,v)=>a+(parseNum(v)||0),0)+mex.reduce((a,v)=>a+v,0);
   const cmax=Math.max(1,...cls.map(ctot));
   const jobLi=j=>`<li class="nr auto" title="Vem da Agenda. Muda-o lá."><span class="nv2">${fmtN(j.n)}</span><span class="nx">${esc((j.r.d?j.r.d+' ':'')+MES_S[j.m])} · ${esc(j.r.t)}</span><span class="atag">Agenda</span></li>`;
-  const card=c=>{const t=ctot(c);if(c.virt)return `<section class="ncl"><div class="nch"><span class="nn">${esc(c.name)}</span><span class="ntot">${fmtN(t)} €</span></div><p class="mute" style="margin:2px 0 6px">${esc(c.info)}</p><ul>${byC[c.id].map(jobLi).join('')}</ul></section>`;return linesCard(c,'c').replace(/<span class="ntot">[^<]*<\/span>/,`<span class="ntot">${fmtN(t)} €</span>`)+`<div class="nshare" title="${total?Math.round(t/total*100):0}% do total por clientes"><i style="width:${t/cmax*100}%"></i><span>${total?Math.round(t/total*100):0}%</span></div><ul>${arr(c.items).map(i=>`<li class="nr" data-iid="${esc(i.id)}"><input class="nv2" data-k="v" value="${esc(fmtN(parseNum(i.v)))}" placeholder="valor"><input class="nx" data-k="desc" value="${esc(i.desc)}" placeholder="descrição (opcional)"><button class="ib" data-deli title="Apagar">×</button></li>`).join('')}${(byC[c.id]||[]).map(jobLi).join('')}</ul><button class="nadd" data-addi>+ Valor</button></section>`};
+  const card=c=>{const t=ctot(c);if(c.virt)return `<section class="ncl"><div class="nch"><span class="nn">${esc(c.name)}</span><span class="ntot">${fmtN(t)} €</span></div><p class="mute" style="margin:2px 0 6px">${esc(c.info)}</p><ul>${byC[c.id].map(jobLi).join('')}</ul></section>`;return linesCard(c,'c').replace(/<span class="ntot">[^<]*<\/span>/,`<span class="ntot">${fmtN(t)} €</span>`)+`<label class="nmon">Avença mensal<input class="nv2" data-k="monthly" value="${esc(c.monthly==null?'':fmtN(parseNum(c.monthly)))}" placeholder="—"> €${parseNum(c.monthly)>0?`<small>· ${fmtN(parseNum(c.monthly)*12)} € no ano, a Agenda não soma valores deste cliente</small>`:''}</label><div class="nshare" title="${total?Math.round(t/total*100):0}% do total por clientes"><i style="width:${t/cmax*100}%"></i><span>${total?Math.round(t/total*100):0}%</span></div><ul>${arr(c.items).map(i=>`<li class="nr" data-iid="${esc(i.id)}"><input class="nv2" data-k="v" value="${esc(fmtN(parseNum(i.v)))}" placeholder="valor"><input class="nx" data-k="desc" value="${esc(i.desc)}" placeholder="descrição (opcional)"><button class="ib" data-deli title="Apagar">×</button></li>`).join('')}${(byC[c.id]||[]).map(jobLi).join('')}</ul><button class="nadd" data-addi>+ Valor</button></section>`};
   const act=cls;
   el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div><div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Todos os trabalhos da Agenda com valor entram aqui sozinhos, no cliente da ficha e no mês em que começam. Sem cliente, vão para Outros.</p></div>`;
   $$('.ninfo',el).forEach(auto);
@@ -1874,7 +1879,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23h';
+const APPV='2026-12-23i';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
