@@ -991,20 +991,25 @@ function agMigrate(d,y){const jobs=[];
  return jobs}
 function agJobs(y){const d=secDoc('agenda',y);let ch=false;if(!Array.isArray(d.jobs)){d.jobs=agMigrate(d,y);ch=true}
  for(const j of d.jobs){const al=AG_ALIAS[String(j.c||'').trim().toLowerCase()];if(al&&al!==j.c){j.c=al;ch=true}if(/casament|wedding/i.test(j.t||'')&&(!j.c||/^(weddings?|brasdiofilms|a\.?rte visuals|rafa)$/i.test(String(j.c).trim()))){const g=agGuessClient(j.t,y);if(g&&g!==j.c){j.c=g;ch=true}}if(!j.c&&j.ty!=='pessoal'){const g=agGuessClient((j.t||'')+' '+(j.place||''),y);if(g){j.c=g;ch=true}}}
+ for(const j of d.jobs){const ym=String(j.t||'').match(/^\s*(20\d\d)\s+/);if(ym&&j.s&&j.s.slice(0,4)!==ym[1]){const dy=+ym[1]-+j.s.slice(0,4),sh=x=>x?String(+x.slice(0,4)+dy)+x.slice(4):x;j.s=sh(j.s);j.e=sh(j.e);j.t=j.t.replace(ym[0],'').replace(/^(.)/,c=>c.toUpperCase());ch=true}}
+ const mv=d.jobs.filter(j=>j.s&&j.s.slice(0,4)!==String(y)&&!(j.e&&j.e.slice(0,4)===String(y)&&+j.s.slice(0,4)<+y));
+ if(mv.length){d.jobs=d.jobs.filter(j=>!mv.includes(j));ch=true;for(const j of mv){const ny=j.s.slice(0,4);const L=agJobs(ny);if(!L.some(x=>x.id===j.id))L.push(j);secSave('agenda',ny)}}
  if(ch)secSave('agenda',y);return d.jobs}
 function agFind(id){for(const [k,v] of secData)if(k.startsWith('agenda/')&&Array.isArray(v.jobs)){const j=v.jobs.find(x=>x.id===id);if(j)return{j,y:k.split('/')[1],d:v}}return null}
 /* lê frases como "de 5 a 8 janeiro filmar Hyatt com BasicMethod em Vilamoura, 1200" */
-function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim()+' ';const out={t:'',c:'',ty:'rodagem',s:null,e:null,place:'',v:null,st:'marcado'};const Y=Number(y);
+function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim()+' ';const out={t:'',c:'',ty:'rodagem',s:null,e:null,place:'',v:null,st:'marcado'};
  const MON='(jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\\.?';
  const cut=re=>{const m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
  const today=new Date();let m;
  const MO='(?:'+MON+')';
+ let YX=false;{const ym=t.match(/(?<![\/\d])(?:de\s+|em\s+)?(20\d\d)(?!\d)/);if(ym){t=t.replace(ym[0],' ');y=ym[1];YX=true}}const Y=Number(y);
  if((m=t.match(new RegExp('(?:\\bdias?\\s+|\\bde\\s+)?(\\d{1,2})\\s*(?:de\\s+)?'+MO+'?\\s*(?:a|até|-|–)\\s*(\\d{1,2})\\s*(?:de\\s+)?'+MO+'?(?=[\\s,.]|$)','i')))&&(m[2]||m[3]&&m[4])){t=t.replace(m[0],' ');const m1=agMonthOf(m[2]||m[4]),m2=agMonthOf(m[4]||m[2]);out.s=agISO(Y,m1,+m[1]);out.e=agISO(Y,m2,+m[3])}
  else if((m=cut(new RegExp('(?:\\bdias?\\s+)?((?:\\d{1,2}\\s*,\\s*)*\\d{1,2})\\s+e\\s+(\\d{1,2})\\s*(?:de\\s+)?'+MON+'(?=[\\s,.]|$)','i')))){const ns=[...m[1].split(/\s*,\s*/).map(Number),+m[2]],mi=agMonthOf(m[3]);out.s=agISO(Y,mi,Math.min(...ns));out.e=agISO(Y,mi,Math.max(...ns))}
  else if((m=cut(new RegExp('(?:\\bdia\\s+)?(\\d{1,2})\\s*(?:de\\s+)?'+MON+'(?=[\\s,.]|$)','i')))){const mi=agMonthOf(m[2]);out.s=out.e=agISO(Y,mi,+m[1])}
- else if((m=cut(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/))){out.s=out.e=agISO(Y,+m[2]-1,+m[1])}
+ else if((m=cut(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))){const yy=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):Y;if(m[3])YX=true;out.s=out.e=agISO(yy,+m[2]-1,+m[1])}
  else if((m=cut(/\bdias?\s+(\d{1,2})(?:\s*(?:a|e|-)\s*(\d{1,2}))?\b/i))){out.s=agISO(Y,dm,+m[1]);out.e=agISO(Y,dm,+(m[2]||m[1]))}
  else if((m=cut(/\b(hoje|amanh[ãa])\b/i))){const d=new Date(today);if(/amanh/i.test(m[1]))d.setDate(d.getDate()+1);out.s=out.e=agISO(d.getFullYear(),d.getMonth(),d.getDate())}
+ if(!YX&&out.s){const lim=new Date();lim.setDate(lim.getDate()-30);if(agD(out.s)<lim&&Y===new Date().getFullYear()){const a=agD(out.s),b=agD(out.e||out.s);out.s=agISO(a.getFullYear()+1,a.getMonth(),a.getDate());out.e=agISO(b.getFullYear()+1,b.getMonth(),b.getDate())}}
  if(out.e&&out.s&&out.e<out.s){const d=agD(out.e);out.e=agISO(d.getFullYear()+1,d.getMonth(),d.getDate())}
  if((m=cut(/\b(pago|faturado|filmado)\b/i)))out.st=m[1].toLowerCase();
  if((m=cut(/(?:,|\bvalor\b|\bpor\b|\bpre[çc]o\b)?\s*(\d[\d.\s]*(?:,\d+)?)\s*(?:€|euros?)?\s*$/i))){const n=parseNum(m[1].replace(/\s/g,''));if(n!=null&&n>=10)out.v=n;else t+=m[0]}
@@ -1018,7 +1023,7 @@ function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim(
  out.t=t.replace(/^\s*(?:de|dia|no|em)\s+/i,' ').replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(.)/,c=>c.toUpperCase());
  if(!out.t)out.t=out.c||'Trabalho';
  return out}
-function agPreviewText(p){if(!p)return'';return[p.t,p.ty==='pessoal'?'Pessoal':p.c,p.s?agRange(p):'sem data',p.place,p.v!=null?fmtN(p.v)+' €':'',p.ty==='pessoal'?'':AG_ST.find(x=>x[0]===p.st)?.[1]].filter(Boolean).join(' · ')}
+function agPreviewText(p){if(!p)return'';return[p.t,p.ty==='pessoal'?'Pessoal':p.c,p.s?agRange(p)+(p.s.slice(0,4)!==String(new Date().getFullYear())?' '+p.s.slice(0,4):''):'sem data',p.place,p.v!=null?fmtN(p.v)+' €':'',p.ty==='pessoal'?'':AG_ST.find(x=>x[0]===p.st)?.[1]].filter(Boolean).join(' · ')}
 async function agAskClaude(text,y){if(!S.sample)return null;
  const today=new Date();const prompt=`Hoje é ${agISO(today.getFullYear(),today.getMonth(),today.getDate())}. O ano da agenda aberta é ${y}. Clientes conhecidos: ${agClients(y).join(', ')||'nenhum'}.
 Lê esta marcação de um videógrafo e responde SÓ com um objeto JSON, sem mais nada: {"t":"título curto","c":"cliente (um dos conhecidos, ou vazio)","ty":"rodagem|reuniao|edicao|pessoal","s":"AAAA-MM-DD","e":"AAAA-MM-DD","place":"local ou vazio","v":número ou null,"st":"marcado|filmado|faturado|pago","notes":"horas ou outros detalhes, ou vazio"}.
@@ -1891,7 +1896,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23n';
+const APPV='2026-12-23p';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
