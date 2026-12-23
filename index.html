@@ -932,7 +932,7 @@ function renderSecHeader(){
 const MES_S=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 /* trabalhos novos marcados na Agenda (s:true) entram sozinhos nos Trabalhos do mesmo ano */
 let agNewCl=false;
-function trabDiff(d,jobs,total,mtot){if(Math.round(total)===Math.round(mtot))return'';const L=[];
+function trabDiff(d,jobs,total,mtot,y){if(+y<2027||Math.round(total)===Math.round(mtot))return'';const L=[];
  const ret=d.clients.reduce((a,c)=>a+(parseNum(c.monthly)||0),0),am=Array(12).fill(ret);for(const j of jobs)am[j.m]+=j.n;
  d.months.forEach((v,i)=>{const n=parseNum(v);if(n!=null&&Math.round(n)!==Math.round(am[i]))L.push(`${MESES[i]}: escreveste ${fmtN(n)} € no mês, mas a Agenda${ret?' com a avença':''} dá ${fmtN(am[i])} €.`)});
  for(const c of d.clients)for(const it of arr(c.items)){const n=parseNum(it.v);if(n)L.push(`${esc(c.name)}: ${fmtN(n)} € escritos à mão no cliente${it.desc?' ('+esc(it.desc)+')':''}, sem mês. Contam em Por clientes mas não nos meses.`)}
@@ -1134,7 +1134,7 @@ function renderSec(){
   const jobLi=j=>`<li class="nr auto" title="Vem da Agenda. Muda-o lá."><span class="nv2">${fmtN(j.n)}</span><span class="nx">${esc((j.r.d?j.r.d+' ':'')+MES_S[j.m])} · ${esc(j.r.t)}</span><span class="atag">Agenda</span></li>`;
   const card=c=>{const t=ctot(c);if(c.virt)return `<section class="ncl"><div class="nch"><span class="nn">${esc(c.name)}</span><span class="ntot">${fmtN(t)} €</span></div><p class="mute" style="margin:2px 0 6px">${esc(c.info)}</p><ul>${byC[c.id].map(jobLi).join('')}</ul></section>`;return linesCard(c,'c').replace(/<span class="ntot">[^<]*<\/span>/,`<span class="ntot">${fmtN(t)} €</span>`)+`<label class="nmon">Avença mensal<input class="nv2" data-k="monthly" value="${esc(c.monthly==null?'':fmtN(parseNum(c.monthly)))}" placeholder="—"> €${parseNum(c.monthly)>0?`<small>· ${fmtN(parseNum(c.monthly)*12)} € no ano, a Agenda não soma valores deste cliente</small>`:''}</label><div class="nshare" title="${total?Math.round(t/total*100):0}% do total por clientes"><i style="width:${t/cmax*100}%"></i><span>${total?Math.round(t/total*100):0}%</span></div><ul>${arr(c.items).map(i=>`<li class="nr" data-iid="${esc(i.id)}"><input class="nv2" data-k="v" value="${esc(fmtN(parseNum(i.v)))}" placeholder="valor"><input class="nx" data-k="desc" value="${esc(i.desc)}" placeholder="descrição (opcional)"><button class="ib" data-deli title="Apagar">×</button></li>`).join('')}${(byC[c.id]||[]).map(jobLi).join('')}</ul><button class="nadd" data-addi>+ Valor</button></section>`};
   const act=cls;
-  el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div>${trabDiff(d,jobs,total,mtot)}<div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Os trabalhos da Agenda com valor entram aqui sozinhos, no cliente da ficha. Sem cliente, vão para Outros. Nos meses em que já escreveste o valor recebido, conta o teu valor; se não bater certo com a Agenda, aparece um aviso em cima a dizer porquê. Em 2026, as marcações que vieram do Notion já estavam nos valores e não contam outra vez.</p></div>`;
+  el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div>${trabDiff(d,jobs,total,mtot,y)}<div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Os trabalhos da Agenda com valor entram aqui sozinhos, no cliente da ficha. Sem cliente, vão para Outros. Nos meses em que já escreveste o valor recebido, conta o teu valor; se não bater certo com a Agenda, aparece um aviso em cima a dizer porquê. Em 2026, as marcações que vieram do Notion já estavam nos valores e não contam outra vez.</p></div>`;
   $$('.ninfo',el).forEach(auto);
  }else{
   const tot=d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);
@@ -1902,7 +1902,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23r';
+const APPV='2026-12-23s';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
