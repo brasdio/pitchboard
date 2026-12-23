@@ -24,6 +24,7 @@ button{cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}.btn[hidden]{display:none}
 .ib{width:28px;height:28px;border-radius:6px;border:1px solid transparent;background:transparent;display:inline-grid;place-items:center;color:var(--mute);font-size:15px;padding:0}.ib:hover{background:var(--panel2);color:var(--ink);border-color:var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.agav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.agav span{font-size:12px;color:var(--mute);border:1px solid var(--line,rgba(127,127,127,.25));border-left:3px solid var(--c);border-radius:6px;padding:3px 8px}.agav b{font-weight:500;color:inherit}
 </style>
 </head>
 <body>
@@ -1054,17 +1055,19 @@ function renderAgenda(el,y){
  if(AG.m[y]==null)AG.m[y]=String(today.getFullYear())===y?today.getMonth():0;
  const m=AG.m[y],ms=agISO(+y,m,1),me=agISO(+y,m,new Date(+y,m+1,0).getDate());
  const inM=jobs.filter(j=>j.s?j.s<=me&&(j.e||j.s)>=ms:j.m===m),mT=inM.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.s>=ms&&j.v?j.v:0),0),nJ=inM.filter(j=>j.ty!=='pessoal').length;
- const bar=`<div class="agbar"><div class="agnav"><button class="ib" data-agm="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-agm="0">Hoje</button><button class="ib" data-agm="1" aria-label="Mês seguinte">›</button></div><h2>${MESES[m]} ${esc(y)}<small>${nJ} ${nJ===1?'trabalho':'trabalhos'}${mT?' · '+fmtN(mT)+' €':''}</small></h2><span class="sp"></span><button class="btn pri sm" data-agnew="${esc(AG.day||(String(today.getFullYear())===y&&today.getMonth()===m?tISO:ms))}">+ Trabalho</button></div>`;
+ const avs=arr(secData.get('trabalhos/'+y)?.clients).filter(c=>parseNum(c.monthly)>0).map(c=>({n:String(c.name||'').trim(),v:parseNum(c.monthly)})),avT=avs.reduce((a,x)=>a+x.v,0),mTT=mT+avT;
+ const avH=avs.length?`<div class="agav">${avs.map(a=>`<span style="--c:${agColor({c:a.n},y)}">Avença ${esc(a.n)} <b>${fmtN(a.v)} €</b></span>`).join('')}</div>`:'';
+ const bar=`<div class="agbar"><div class="agnav"><button class="ib" data-agm="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-agm="0">Hoje</button><button class="ib" data-agm="1" aria-label="Mês seguinte">›</button></div><h2>${MESES[m]} ${esc(y)}<small>${nJ} ${nJ===1?'trabalho':'trabalhos'}${mTT?' · '+fmtN(mTT)+' €':''}</small></h2><span class="sp"></span><button class="btn pri sm" data-agnew="${esc(AG.day||(String(today.getFullYear())===y&&today.getMonth()===m?tISO:ms))}">+ Trabalho</button></div>`;
  const cmd=`<div class="agcmd"><div class="agpv" id="agpv">${AG.pv?`<span>Vai criar</span>${esc(agPreviewText(AG.pv))}`:''}</div><div class="agin"><input id="agq" autocomplete="off" aria-label="Marcar por escrito"><button class="btn pri" data-agsend aria-label="Marcar">↑</button></div><p class="agsub" id="agmsg"></p></div>`;
  let main='';
  if(AG.view==='lista'){
-  main=`<div class="aglist alist"><p class="ytot">Lista do ano ${esc(y)}</p>${MESES.map((mn,i)=>{const L=jobs.filter(j=>j.s?agD(j.s).getMonth()===i&&j.s.slice(0,4)===y:j.m===i).sort((a,b)=>(a.s||'').localeCompare(b.s||''));const tot=L.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.v?j.v:0),0);
-   return `<section class="nm-sec${!L.length?' empty':''}"><h3 class="nm">${mn}${tot?`<small>${fmtN(tot)} €</small>`:''}</h3>${L.length?`<ul>${L.map(j=>`<li class="agli${j.ty==='pessoal'?' np':''}${j.id===AG.sel?' on':''}"><button data-agj="${esc(j.id)}"><span class="d">${esc(agRange(j))}</span> ${esc(j.t||'Sem título')}${j.c&&!String(j.t).toLowerCase().includes(String(j.c).toLowerCase())?` <span class="c">com ${esc(j.c)}</span>`:''}${j.place?` <span class="c">em ${esc(j.place)}</span>`:''}${j.v!=null?` <span class="v">${fmtN(j.v)}</span>`:''}${(j.st&&j.st!=='marcado')?` <em class="agst ${esc(j.st)}">${esc(AG_ST.find(x=>x[0]===j.st)?.[1]||'')}</em>`:''}</button></li>`).join('')}</ul>`:''}</section>`}).join('')}</div>`;
+  main=`<div class="aglist alist"><p class="ytot">Lista do ano ${esc(y)}</p>${MESES.map((mn,i)=>{const L=jobs.filter(j=>j.s?agD(j.s).getMonth()===i&&j.s.slice(0,4)===y:j.m===i).sort((a,b)=>(a.s||'').localeCompare(b.s||''));const tot=L.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.v?j.v:0),0)+avT;
+   return `<section class="nm-sec${!L.length&&!avs.length?' empty':''}"><h3 class="nm">${mn}${tot?`<small>${fmtN(tot)} €</small>`:''}</h3>${L.length||avs.length?`<ul>${avs.map(a=>`<li class="agli"><button disabled><span class="d">mês</span> Avença ${esc(a.n)} <span class="v">${fmtN(a.v)}</span></button></li>`).join('')}${L.map(j=>`<li class="agli${j.ty==='pessoal'?' np':''}${j.id===AG.sel?' on':''}"><button data-agj="${esc(j.id)}"><span class="d">${esc(agRange(j))}</span> ${esc(j.t||'Sem título')}${j.c&&!String(j.t).toLowerCase().includes(String(j.c).toLowerCase())?` <span class="c">com ${esc(j.c)}</span>`:''}${j.place?` <span class="c">em ${esc(j.place)}</span>`:''}${j.v!=null?` <span class="v">${fmtN(j.v)}</span>`:''}${(j.st&&j.st!=='marcado')?` <em class="agst ${esc(j.st)}">${esc(AG_ST.find(x=>x[0]===j.st)?.[1]||'')}</em>`:''}</button></li>`).join('')}</ul>`:''}</section>`}).join('')}</div>`;
  }else{
   const first=new Date(+y,m,1),off=(first.getDay()+6)%7,start=new Date(+y,m,1-off),weeks=[];
   for(let w=0;w<6;w++){const wk=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+w*7+i);wk.push(agISO(d.getFullYear(),d.getMonth(),d.getDate()))}if(w>=4&&agD(wk[0]).getMonth()!==m)break;weeks.push(wk)}
   const all=[];for(const [k,v] of secData)if(k.startsWith('agenda/')){agJobs(k.split('/')[1]);all.push(...v.jobs)}
-  main=`<div class="agwk">${AG_WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="aggrid" style="grid-template-rows:repeat(${weeks.length},minmax(0,1fr))">${weeks.map(wk=>{const L=agLanes(wk,all),shown=Math.min(L.n,3);
+  main=avH+`<div class="agwk">${AG_WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="aggrid" style="grid-template-rows:repeat(${weeks.length},minmax(0,1fr))">${weeks.map(wk=>{const L=agLanes(wk,all),shown=Math.min(L.n,3);
    return wk.map(ds=>{const dd=agD(ds),here=L.list.filter(j=>j.s<=ds&&(j.e||j.s)>=ds),more=here.filter(j=>L.at.get(j.id)>=3).length;
     const lanes=[];for(let l=0;l<shown;l++){const j=here.find(x=>L.at.get(x.id)===l);if(!j){lanes.push('<span class="agev gap"></span>');continue}
      const st=j.s===ds||ds===wk[0],en=(j.e||j.s)===ds||ds===wk[6],col=agColor(j,y);
@@ -1888,7 +1891,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23l';
+const APPV='2026-12-23m';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
