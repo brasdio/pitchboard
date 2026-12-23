@@ -134,7 +134,7 @@ body.phone #instBtn{display:none}
 .agev.gap{background:none;cursor:default}.agev.sel{box-shadow:0 0 0 2px var(--ink) inset}.agev.done{opacity:.6}
 .agmore{font-size:11px;color:var(--mute);padding:0 8px}
 .agcmd{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-top:6px}
-.agpv{font-size:13px;min-height:18px;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.agpv span{font-size:11px;font-weight:700;background:#1f6f3a;color:#fff;padding:2px 8px;border-radius:20px}.agpv span.no{background:#8a5a14}
+.agpv:empty,#agmsg:empty{display:none}.agpv{font-size:13px;min-height:18px;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.agpv span{font-size:11px;font-weight:700;background:#1f6f3a;color:#fff;padding:2px 8px;border-radius:20px}.agpv span.no{background:#8a5a14}
 .agin{display:flex;gap:8px}.agin input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}.agin .btn{width:44px;height:42px;padding:0;font-size:18px;justify-content:center}
 .agsub{margin:0;font-size:13px;color:var(--mute)}.agl{font-size:12px;font-weight:600;color:var(--mute)}.agl:first-letter{text-transform:uppercase}
 .agrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}.agrow i{width:4px;align-self:stretch;border-radius:2px;flex:none}.agrow span{display:flex;flex-direction:column;min-width:0;flex:1}.agrow small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agrow em{font-style:normal;font-weight:600;font-size:13px;white-space:nowrap}
@@ -143,6 +143,7 @@ body.phone #instBtn{display:none}
 .agchips{display:flex;flex-wrap:wrap;gap:5px}.agchip{height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--line);background:none;color:var(--ink);font-size:12.5px;cursor:pointer}.agchip.on:not([style]){background:var(--ink);color:var(--bg)}
 .agseg.st button,.agf .agseg button{font-size:12px;padding:0 4px;min-width:0}
 .ag2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ag2 label,.agnl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.agnl select{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:14px;width:100%}
 .ag2 input,.agnl textarea{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:14px;min-width:0;box-sizing:border-box;width:100%}.agnl textarea{height:auto;padding:8px 10px;resize:vertical;font-family:inherit}
 .agck{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}.agdel{align-self:flex-start;color:#d9534f}
 .aglist section{margin:0 0 18px}.aglist .nm{margin:0 0 4px;font-size:19px;color:#d0902a;display:flex;align-items:baseline;gap:10px;text-transform:capitalize}.aglist .nm small{font-size:13px;color:var(--mute);font-weight:500}
@@ -930,7 +931,7 @@ const MES_S=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','
 function agendaJobs(y,clients){const out=[];if(!secData.get('agenda/'+y))return out;const jobs=agJobs(y);
  const named=arr(clients).filter(c=>(c.name||'').trim());
  const outros=named.find(c=>/^outros$/i.test(c.name.trim()));
- for(const j of jobs){if(!j.auto||!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
+ for(const j of jobs){if(!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
   let c=j.c&&named.find(c=>c.name.trim().toLowerCase()===String(j.c).trim().toLowerCase());
   if(!c){const l=String(j.t||'').toLowerCase();c=named.slice().sort((a,b)=>b.name.length-a.name.length).find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l+' '+String(j.c).toLowerCase()))c=named.find(c=>/wedding|casament/i.test(c.name))}
   out.push({m:agD(j.s).getMonth(),r:{d:String(agD(j.s).getDate())+((j.e&&j.e!==j.s)?' a '+agD(j.e).getDate():''),t:(j.t||'')+(j.c&&!c?' ('+j.c+')':'')},n:j.v,cid:c?c.id:(outros?outros.id:'__outros')})}
@@ -964,7 +965,10 @@ function agClients(y){const names=[],seen=new Set(),add=n=>{n=String(n||'').trim
  if(!names.length)for(const [k,v] of secData)if(k.startsWith('trabalhos/'))arr(v.clients).forEach(c=>add(c.name));
  return names}
 function agColor(j,y){if(j.ty==='pessoal')return'#5f5f5c';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
-function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
+/* nomes que pertencem a um cliente: marcas e eventos que filmas para ele */
+const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod'};
+function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));
+ if(!c){for(const [w,n] of Object.entries(AG_ALIAS))if(new RegExp('(^|[^a-zà-ú])'+w+'([^a-zà-ú]|$)','i').test(l)){c=L.find(x=>x.toLowerCase()===n.toLowerCase())||n;break}}if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
 function agGuessType(text,k){const l=String(text||'').toLowerCase();if(k==='p'||/f[ée]rias|viagem|festa|anos |almo[çc]o|jantar|benção|bênção/.test(l))return k==='p'?'pessoal':(/f[ée]rias|viagem/.test(l)?'pessoal':'rodagem');if(/reuni|meet|call|chamada/.test(l))return'reuniao';if(/edit|colorgrad|montagem/.test(l))return'edicao';return'rodagem'}
 /* passa as marcações antigas (texto por mês) para fichas com datas */
 function agMigrate(d,y){const jobs=[];
@@ -973,7 +977,9 @@ function agMigrate(d,y){const jobs=[];
   const vs=String(r.v??'').replace(/^\s*\((.*)\)\s*$/,'$1'),v=leadNum(vs),rest=vs.replace(/^\(?\s*[\d.,]+k?\s*\)?/i,'').replace(/^[\s·(]+|[\s)]+$/g,'');
   jobs.push({id:r.id||uid(),t:String(r.t||''),c:r.k==='p'?'':agGuessClient(r.t,y),ty:agGuessType(r.t,r.k),s,e,m:s?undefined:m,place:'',v:v||null,st:r.x?'filmado':'marcado',notes:rest,auto:!!r.s})}));
  return jobs}
-function agJobs(y){const d=secDoc('agenda',y);if(!Array.isArray(d.jobs)){d.jobs=agMigrate(d,y);secSave('agenda',y)}return d.jobs}
+function agJobs(y){const d=secDoc('agenda',y);let ch=false;if(!Array.isArray(d.jobs)){d.jobs=agMigrate(d,y);ch=true}
+ for(const j of d.jobs){if(!j.c&&j.ty!=='pessoal'){const g=agGuessClient((j.t||'')+' '+(j.place||''),y);if(g){j.c=g;ch=true}}}
+ if(ch)secSave('agenda',y);return d.jobs}
 function agFind(id){for(const [k,v] of secData)if(k.startsWith('agenda/')&&Array.isArray(v.jobs)){const j=v.jobs.find(x=>x.id===id);if(j)return{j,y:k.split('/')[1],d:v}}return null}
 /* lê frases como "de 5 a 8 janeiro filmar Hyatt com BasicMethod em Vilamoura, 1200" */
 function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim()+' ';const out={t:'',c:'',ty:'rodagem',s:null,e:null,place:'',v:null,st:'marcado'};const Y=Number(y);
@@ -1017,13 +1023,11 @@ function agSide(y,jobs){const j=AG.sel&&jobs.find(x=>x.id===AG.sel);const cl=agC
   <div class="agfh"><span class="agcl" style="background:${col}">${esc(j.c||(j.ty==='pessoal'?'Pessoal':'Sem cliente'))}</span><button class="ib" data-agclose title="Fechar">×</button></div>
   <input class="agt" data-f="t" value="${esc(j.t)}" placeholder="O que é" aria-label="O que é">
   <p class="agsub">${esc(agRange(j))}${agDays(j)>1?` · ${agDays(j)} dias`:''}</p>
-  <div class="agl">Cliente</div><div class="agchips">${cl.map(n=>`<button class="agchip${n.toLowerCase()===String(j.c).toLowerCase()?' on':''}" data-agc="${esc(n)}" style="${n.toLowerCase()===String(j.c).toLowerCase()?`background:${agColor({c:n},y)};border-color:transparent;color:#fff`:''}">${esc(n)}</button>`).join('')}<button class="agchip${!j.c?' on':''}" data-agc="">Nenhum</button></div>
+  <label class="agnl">Cliente<select data-f="c">${[...new Set([...cl,...(j.c&&!cl.some(n=>n.toLowerCase()===String(j.c).toLowerCase())?[j.c]:[])])].map(n=>`<option${n.toLowerCase()===String(j.c).toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')}<option value=""${!j.c?' selected':''}>Sem cliente (vai para Outros)</option></select></label>
   <div class="agl">Tipo</div><div class="agseg">${AG_TY.map(([k,l])=>`<button class="${j.ty===k?'on':''}" data-agty="${k}">${l}</button>`).join('')}</div>
   <div class="ag2"><label>De<input type="date" data-f="s" value="${esc(j.s||'')}"></label><label>Até<input type="date" data-f="e" value="${esc(j.e||j.s||'')}"></label></div>
   <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label><label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label></div>
   <div class="agl">Estado</div><div class="agseg st">${AG_ST.map(([k,l])=>`<button class="${(j.st||'marcado')===k?'on':''}" data-agst="${k}">${l}</button>`).join('')}</div>
-  <label class="agnl">Notas<textarea data-f="notes" rows="3" placeholder="Equipamento, contactos, horários…">${esc(j.notes||'')}</textarea></label>
-  <label class="agck"><input type="checkbox" data-f="auto" ${j.auto?'checked':''}> Contar nos Trabalhos de ${esc((j.s||homeSecY+'').slice(0,4))}</label>
   <button class="btn sm agdel" data-agdel>Apagar</button></div>`}
  const day=AG.day,list=day?jobs.filter(x=>x.s&&x.s<=day&&(x.e||x.s)>=day):[];
  const up=jobs.filter(x=>x.s&&(x.e||x.s)>=agISO(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())).sort((a,b)=>a.s.localeCompare(b.s)).slice(0,6);
@@ -1037,7 +1041,7 @@ function renderAgenda(el,y){
  const m=AG.m[y],ms=agISO(+y,m,1),me=agISO(+y,m,new Date(+y,m+1,0).getDate());
  const inM=jobs.filter(j=>j.s?j.s<=me&&(j.e||j.s)>=ms:j.m===m),mT=inM.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.s>=ms&&j.v?j.v:0),0),nJ=inM.filter(j=>j.ty!=='pessoal').length;
  const bar=`<div class="agbar"><div class="agnav"><button class="ib" data-agm="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-agm="0">Hoje</button><button class="ib" data-agm="1" aria-label="Mês seguinte">›</button></div><h2>${MESES[m]} ${esc(y)}<small>${nJ} ${nJ===1?'trabalho':'trabalhos'}${mT?' · '+fmtN(mT)+' €':''}</small></h2><span class="sp"></span><button class="btn pri sm" data-agnew="${esc(AG.day||(String(today.getFullYear())===y&&today.getMonth()===m?tISO:ms))}">+ Trabalho</button></div>`;
- const cmd=`<div class="agcmd"><div class="agpv" id="agpv">${AG.pv?`<span>Vai criar</span>${esc(agPreviewText(AG.pv))}`:''}</div><div class="agin"><input id="agq" placeholder="Ex.: 5 a 8 jan filmar Hyatt com BasicMethod em Vilamoura, 1200" autocomplete="off" aria-label="Marcar por escrito"><button class="btn pri" data-agsend aria-label="Marcar">↑</button></div><p class="agsub" id="agmsg"></p></div>`;
+ const cmd=`<div class="agcmd"><div class="agpv" id="agpv">${AG.pv?`<span>Vai criar</span>${esc(agPreviewText(AG.pv))}`:''}</div><div class="agin"><input id="agq" autocomplete="off" aria-label="Marcar por escrito"><button class="btn pri" data-agsend aria-label="Marcar">↑</button></div><p class="agsub" id="agmsg"></p></div>`;
  let main='';
  if(AG.view==='lista'){
   main=`<div class="aglist alist"><p class="ytot">Lista do ano ${esc(y)}</p>${MESES.map((mn,i)=>{const L=jobs.filter(j=>j.s?agD(j.s).getMonth()===i&&j.s.slice(0,4)===y:j.m===i).sort((a,b)=>(a.s||'').localeCompare(b.s||''));const tot=L.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.v?j.v:0),0);
@@ -1076,7 +1080,7 @@ $('#sect').addEventListener('click',async e=>{if(homeSec!=='agenda'||!e.target.c
 $('#sect').addEventListener('input',e=>{if(homeSec!=='agenda')return;const t=e.target;
  if(t.id==='agq'){const p=t.value.trim()?agParse(t.value,homeSecY,AG.m[homeSecY]??0):null;AG.pv=p&&p.s?p:null;const pv=$('#agpv');if(pv)pv.innerHTML=AG.pv?`<span>Vai criar</span>${esc(agPreviewText(AG.pv))}`:(p?'<span class="no">Falta a data</span>'+esc(agPreviewText(p)):'');const msg=$('#agmsg');if(msg)msg.textContent='';return}
  const k=t.dataset?.f;if(!k||!AG.sel)return;const f=agFind(AG.sel);if(!f)return;
- if(k==='s'||k==='e'||k==='auto'){const ny=agSet(f.j,f.y,k,k==='auto'?t.checked:t.value);if(ny!==f.y){location.hash='#agenda-'+ny;return}renderSec();return}
+ if(k==='s'||k==='e'||k==='c'){const ny=agSet(f.j,f.y,k,k==='auto'?t.checked:t.value);if(ny!==f.y){location.hash='#agenda-'+ny;return}renderSec();return}
  agSet(f.j,f.y,k,t.value)});
 
 $('#sect').addEventListener('keydown',e=>{if(homeSec==='agenda'&&e.target.id==='agq'&&e.key==='Enter'){e.preventDefault();agCreate(e.target.value)}});
@@ -1101,7 +1105,7 @@ function renderSec(){
   const jobLi=j=>`<li class="nr auto" title="Vem da Agenda. Muda-o lá."><span class="nv2">${fmtN(j.n)}</span><span class="nx">${esc((j.r.d?j.r.d+' ':'')+MES_S[j.m])} · ${esc(j.r.t)}</span><span class="atag">Agenda</span></li>`;
   const card=c=>{const t=ctot(c);if(c.virt)return `<section class="ncl"><div class="nch"><span class="nn">${esc(c.name)}</span><span class="ntot">${fmtN(t)} €</span></div><p class="mute" style="margin:2px 0 6px">${esc(c.info)}</p><ul>${byC[c.id].map(jobLi).join('')}</ul></section>`;return linesCard(c,'c').replace(/<span class="ntot">[^<]*<\/span>/,`<span class="ntot">${fmtN(t)} €</span>`)+`<div class="nshare" title="${total?Math.round(t/total*100):0}% do total por clientes"><i style="width:${t/cmax*100}%"></i><span>${total?Math.round(t/total*100):0}%</span></div><ul>${arr(c.items).map(i=>`<li class="nr" data-iid="${esc(i.id)}"><input class="nv2" data-k="v" value="${esc(fmtN(parseNum(i.v)))}" placeholder="valor"><input class="nx" data-k="desc" value="${esc(i.desc)}" placeholder="descrição (opcional)"><button class="ib" data-deli title="Apagar">×</button></li>`).join('')}${(byC[c.id]||[]).map(jobLi).join('')}</ul><button class="nadd" data-addi>+ Valor</button></section>`};
   const act=cls;
-  el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div><div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Os trabalhos novos que marcares na Agenda com valor entram aqui sozinhos, no cliente cujo nome aparece no texto ("casamento" vai para Weddings) e no mês certo.</p></div>`;
+  el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div><div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Todos os trabalhos da Agenda com valor entram aqui sozinhos, no cliente da ficha e no mês em que começam. Sem cliente, vão para Outros.</p></div>`;
   $$('.ninfo',el).forEach(auto);
  }else{
   const tot=d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);
@@ -1869,7 +1873,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23d';
+const APPV='2026-12-23e';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
