@@ -1151,6 +1151,10 @@ function renderSec(){
    return `<section class="nm-sec${!list.length?' empty':''}"><h3 class="nm">${MESES[m]}${tot?`<small>${fmtN(tot)} €</small>`:''}${cur?'<em class="now">este mês</em>':''}</h3>${list.length?`<ul>${list.map(r=>{const v=vv(r.v),pl=r.k==='p'?'pessoal':'o que é';return `<li class="nr${r.k==='p'?' np':''}${r.x?' dn':''}" data-id="${esc(r.id)}" data-m="${m}"><input class="nd" data-k="d" value="${esc(r.d)}" placeholder="dia" size="${sz(r.d,'dia')}" aria-label="Dia">${!r.d||ML.test(r.d)?'':`<span class="mn">${MES_L[m]}</span>`}<input class="nx" data-k="t" value="${esc(r.t)}" placeholder="${pl}" size="${sz(r.t,pl)}" aria-label="Descrição"><input class="nv" data-k="v" value="${esc(v)}" placeholder="valor" size="${sz(v,'valor')}" aria-label="Valor"><button class="ib" data-del title="Apagar">×</button></li>`}).join('')}</ul>`:''}<div class="aadd"><button class="nadd" data-add="${m}">+ Trabalho</button><button class="nadd" data-addp="${m}">+ Pessoal</button></div></section>`}).join('')}</div>`;
   $$('.alist input',el).forEach(fitIn);
  }else if(s==='trabalhos'){
+  {let ch=false;for(const c of d.clients){if(String(c.info||'').trim()||!String(c.name||'').trim())continue;const nm=c.name.trim().toLowerCase();
+   const ys=[...secData.keys()].filter(k=>k.startsWith('trabalhos/')).map(k=>k.split('/')[1]).filter(x=>x!==String(y)).sort((a,b)=>(Math.abs(a-y)-Math.abs(b-y))||(a-b));
+   for(const oy of ys){const o=arr(secData.get('trabalhos/'+oy)?.clients).find(x=>String(x.name||'').trim().toLowerCase()===nm&&String(x.info||'').trim());if(o){c.info=o.info;ch=true;break}}}
+   if(ch)secSave('trabalhos',y)}
   const jobs=agendaJobs(y,d.clients),byC={},mex=Array(12).fill(0);for(const j of jobs){(byC[j.cid]=byC[j.cid]||[]).push(j);if(parseNum(d.months?.[j.m])==null)mex[j.m]+=j.n}
   for(const c of d.clients){const mo=parseNum(c.monthly)||0;if(mo>0)for(let i=0;i<12;i++)if(parseNum(d.months?.[i])==null)mex[i]+=mo}
   const ctot=c=>arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0)+(byC[c.id]||[]).reduce((b,j)=>b+j.n,0)+(parseNum(c.monthly)||0)*12;
@@ -1928,7 +1932,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23z';
+const APPV='2026-12-24a';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
