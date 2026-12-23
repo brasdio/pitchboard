@@ -1,7 +1,8 @@
 /* Pitchboard no telemóvel: guarda a app para abrir sem rede e vai buscar as imagens (/_blob/…) ao repositório privado do GitHub. */
-const BLOBS='pb-blobs',SHELL='pb-shell-v1';
+/* versão 2 */
+const BLOBS='pb-blobs',SHELL='pb-shell-v2';
 self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pb-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 function creds(){return new Promise(res=>{const r=indexedDB.open('pitchboard-gh',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
  r.onsuccess=()=>{try{const q=r.result.transaction('kv').objectStore('kv').get('creds');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch{res(null)}};r.onerror=()=>res(null)})}
 function sniff(u){const h=u.subarray(0,12),t=new TextDecoder().decode(u.subarray(0,200)).trimStart();
@@ -19,5 +20,5 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
  if(u.pathname.startsWith('/_blob/')){e.respondWith(blob(u.pathname.slice(7)));return}
  const scope=new URL(self.registration.scope).pathname;if(!u.pathname.startsWith(scope))return;
- e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(SHELL).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match(scope))));
+ e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const c=r.clone();caches.open(SHELL).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match(scope))));
 });
