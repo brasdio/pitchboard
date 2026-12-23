@@ -26,6 +26,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .agav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.agav span{font-size:12px;color:var(--mute);border:1px solid var(--line,rgba(127,127,127,.25));border-left:3px solid var(--c);border-radius:6px;padding:3px 8px}.agav b{font-weight:500;color:inherit}
 .ndiff{border:1px solid #d9822b;background:rgba(217,130,43,.08);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px}.ndiff b{font-weight:600}.ndiff ul{margin:6px 0 0;padding-left:18px}.ndiff li{margin:3px 0;color:var(--mute)}
+.agnotes{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line,rgba(127,127,127,.25));background:transparent;color:inherit;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1054,6 +1055,7 @@ function agSide(y,jobs){const j=AG.sel&&jobs.find(x=>x.id===AG.sel);const cl=agC
   <div class="ag2"><label>De<input type="date" data-f="s" value="${esc(j.s||'')}"></label><label>Até<input type="date" data-f="e" value="${esc(j.e||j.s||'')}"></label></div>
   <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label>${j.ty==="pessoal"||agRetainer(j.c,(j.s||homeSecY).slice(0,4))?"":`<label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label>`}</div>
   ${j.ty==='pessoal'?'':`<div class="agl">Estado</div><div class="agseg st">${AG_ST.map(([k,l])=>`<button class="${(j.st||'marcado')===k?'on':''}" data-agst="${k}">${l}</button>`).join('')}</div>`}
+  <label class="agnl">Notas<textarea class="agnotes" data-f="notes" rows="3" placeholder="Notas">${esc(j.notes||'')}</textarea></label>
   <button class="btn sm agdel" data-agdel>Apagar</button></div>`}
  const day=AG.day,list=day?jobs.filter(x=>x.s&&x.s<=day&&(x.e||x.s)>=day):[];
  const up=jobs.filter(x=>x.s&&(x.e||x.s)>=agISO(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())).sort((a,b)=>a.s.localeCompare(b.s)).slice(0,6);
@@ -1902,7 +1904,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23u';
+const APPV='2026-12-23v';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
