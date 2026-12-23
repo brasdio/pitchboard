@@ -951,7 +951,7 @@ function agendaJobs(y,clients){const out=[];agNewCl=false;if(!secData.get('agend
 function monthsHTML(d,normal,extra){
  const ex=extra||[],mv=d.months.map((v,i)=>{const a=parseNum(v),b=ex[i]||0;return a==null&&!b?null:(a||0)+b}),f=mv.filter(v=>v!=null),tot=f.reduce((a,v)=>a+v,0),max=Math.max(1,...f,normal||0),over=normal?f.filter(v=>v>normal).length:0;
  return `<div class="nnote"><input data-k="note" value="${esc(d.note)}" placeholder="Nota">${normal!=null?`<label>Normal <input class="nv" data-k="normal" value="${esc(fmtN(normal))}"> €</label>`:''}</div>
- <div class="nbars">${MESES.map((m,i)=>{const v=mv[i];return `<div class="nb${new Date().getFullYear()==homeSecY&&new Date().getMonth()===i?' cur':''}"><span class="nbm">${m}</span><input class="nv" data-mi="${i}" value="${esc(parseNum(d.months[i])==null?'':fmtN(parseNum(d.months[i])))}" placeholder="—"><div class="nbt"><i style="width:${v?Math.min(100,v/max*100):0}%;background:${normal&&v>normal?'var(--acc)':homeSec==='trabalhos'?'#4f8a5b':'#8a8a85'}"></i>${normal?`<em style="left:${normal/max*100}%"></em>`:''}</div>${ex[i]?`<small class="ax" title="Vem dos trabalhos marcados na Agenda">+${fmtN(ex[i])} da agenda</small>`:'<span></span>'}</div>`}).join('')}</div>
+ <div class="nbars">${MESES.map((m,i)=>{const v=mv[i];return `<div class="nb${new Date().getFullYear()==homeSecY&&new Date().getMonth()===i?' cur':''}"><span class="nbm">${m}</span><input class="nv" data-mi="${i}" value="${esc(parseNum(d.months[i])==null?(ex[i]?fmtN(ex[i]):''):fmtN(parseNum(d.months[i])))}" placeholder="—"${parseNum(d.months[i])==null&&ex[i]?' title="Vem da Agenda. Se escreveres outro valor, passa a contar o teu."':''}><div class="nbt"><i style="width:${v?Math.min(100,v/max*100):0}%;background:${normal&&v>normal?'var(--acc)':homeSec==='trabalhos'?'#4f8a5b':'#8a8a85'}"></i>${normal?`<em style="left:${normal/max*100}%"></em>`:''}</div><span></span></div>`}).join('')}</div>
  <p class="mute" style="margin-top:14px">Total ${fmtN(tot)} € · média ${f.length?fmtN(Math.round(tot/f.length)):'—'} € por mês${normal?` · ${over} ${over===1?'mês':'meses'} acima do normal`:''}</p>`;
 }
 function linesCard(o,kind){return `<section class="ncl" data-id="${esc(o.id)}"><div class="nch"><input class="nn" data-k="${kind==='c'?'name':'title'}" value="${esc(kind==='c'?o.name:o.title)}" placeholder="${kind==='c'?'Cliente':'Título'}">${kind==='c'?`<span class="ntot">${fmtN(arr(o.items).reduce((b,i)=>b+(parseNum(i.v)||0),0))} €</span>`:''}<button class="ib" data-delc title="Apagar">×</button></div><textarea class="ninfo" data-k="info" rows="1" placeholder="${kind==='c'?'Empresa, NIF, notas':'Explicação, fórmula, prazos'}">${esc(o.info)}</textarea>`}
@@ -1902,7 +1902,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23s';
+const APPV='2026-12-23t';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
