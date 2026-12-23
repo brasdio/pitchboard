@@ -115,6 +115,49 @@ button{cursor:pointer}
 .nb.cur .nbm{color:var(--acc)}
 #phoneBtn.warn{border-color:var(--acc);color:var(--acc)}
 body.phone #instBtn{display:none}
+.agi{position:fixed;right:18px;bottom:18px;z-index:7;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:italic 600 15px Georgia,serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}.agi.on{background:var(--ink);color:var(--bg)}
+.agli{padding:1px 0}.agli button{border:0;background:none;color:var(--ink);font-size:15px;text-align:left;padding:2px 3px;cursor:pointer;line-height:1.5}.agli button:hover{color:var(--acc)}.agli .d{font-variant-numeric:tabular-nums}.agli .c{color:var(--ink)}.agli .v{color:#9b9b96}.agli.np button{font-style:italic}.agli.on button{color:var(--acc)}.agli .agst{margin-left:6px;vertical-align:middle}
+@media(max-width:600px){.agi{bottom:74px;right:12px}}
+
+.ag{display:flex;flex-direction:column;gap:14px}
+.agbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.agbar h2{margin:0;font-size:26px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:12px;text-transform:capitalize}.agbar h2 small{font-size:13px;color:var(--mute);font-weight:500;text-transform:none}.agbar .sp{flex:1}
+.agnav{display:flex;gap:4px;align-items:center}.agnav .ib{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;font-size:17px}
+.agseg{display:flex;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--line);gap:2px}.agseg button{flex:1;height:30px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--ink);font-size:13px;font-weight:500;opacity:.75;white-space:nowrap;cursor:pointer}.agseg button.on{background:var(--ink);color:var(--bg);opacity:1;font-weight:600}
+.agwrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.agmain{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:8px}.agside{flex:1 1 300px;max-width:380px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;position:sticky;top:12px;box-sizing:border-box}
+.agwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;color:var(--mute);font-weight:600}.agwk span{padding:0 8px}
+.aggrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.agday{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0 4px;display:flex;flex-direction:column;gap:3px;min-height:96px;cursor:pointer;min-width:0;overflow:hidden}.agday:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.agday.out{background:color-mix(in srgb,var(--ink) 3%,transparent)}.agday.out .agn{opacity:.35}.agday.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.agn{font-size:13px;font-weight:600;padding:0 8px;align-self:flex-start;min-width:22px;height:22px;line-height:22px;border-radius:11px;text-align:center;box-sizing:border-box}.agday.today .agn{background:var(--acc);color:#fff;margin-left:4px;padding:0 6px}
+.agev{display:block;margin:0 5px;padding:2px 6px;border:0;border-radius:0;background:var(--c);color:#fff;font-size:11.5px;font-weight:600;line-height:1.35;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px;cursor:pointer;box-sizing:border-box}
+.agev:not(.st){margin-left:-1px}.agev:not(.en){margin-right:-1px}.agev.st{border-top-left-radius:6px;border-bottom-left-radius:6px}.agev.en{border-top-right-radius:6px;border-bottom-right-radius:6px}
+.agev.gap{background:none;cursor:default}.agev.sel{box-shadow:0 0 0 2px var(--ink) inset}.agev.done{opacity:.6}
+.agmore{font-size:11px;color:var(--mute);padding:0 8px}
+.agcmd{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-top:6px}
+.agpv{font-size:13px;min-height:18px;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.agpv span{font-size:11px;font-weight:700;background:#1f6f3a;color:#fff;padding:2px 8px;border-radius:20px}.agpv span.no{background:#8a5a14}
+.agin{display:flex;gap:8px}.agin input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}.agin .btn{width:44px;height:42px;padding:0;font-size:18px;justify-content:center}
+.agsub{margin:0;font-size:13px;color:var(--mute)}.agl{font-size:12px;font-weight:600;color:var(--mute)}.agl:first-letter{text-transform:uppercase}
+.agrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}.agrow i{width:4px;align-self:stretch;border-radius:2px;flex:none}.agrow span{display:flex;flex-direction:column;min-width:0;flex:1}.agrow small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agrow em{font-style:normal;font-weight:600;font-size:13px;white-space:nowrap}
+.agf{display:flex;flex-direction:column;gap:9px}.agfh{display:flex;align-items:center;justify-content:space-between}.agcl{font-size:11px;font-weight:700;color:#fff;padding:3px 10px;border-radius:20px}
+.agt{font-size:20px;font-weight:700;border:0;background:none;color:var(--ink);padding:2px 0;width:100%;box-sizing:border-box}.agt:focus{outline:none;border-bottom:1px solid var(--line)}
+.agchips{display:flex;flex-wrap:wrap;gap:5px}.agchip{height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--line);background:none;color:var(--ink);font-size:12.5px;cursor:pointer}.agchip.on:not([style]){background:var(--ink);color:var(--bg)}
+.agseg.st button,.agf .agseg button{font-size:12px;padding:0 4px;min-width:0}
+.ag2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ag2 label,.agnl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.ag2 input,.agnl textarea{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:14px;min-width:0;box-sizing:border-box;width:100%}.agnl textarea{height:auto;padding:8px 10px;resize:vertical;font-family:inherit}
+.agck{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}.agdel{align-self:flex-start;color:#d9534f}
+.aglist section{margin:0 0 18px}.aglist .nm{margin:0 0 4px;font-size:19px;color:#d0902a;display:flex;align-items:baseline;gap:10px;text-transform:capitalize}.aglist .nm small{font-size:13px;color:var(--mute);font-weight:500}
+.aglr{display:grid;grid-template-columns:110px minmax(0,1fr) 150px 90px 84px;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14px;cursor:pointer}.aglr:hover,.aglr.on{background:var(--panel)}
+.aglr span{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aglr i{width:8px;height:8px;border-radius:50%;flex:none}.aglr small{color:var(--mute)}.aglr .pl{color:var(--mute)}.aglr .vl{justify-content:flex-end;color:var(--mute)}
+.agst{font-style:normal;justify-self:end;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--panel2);color:var(--ink)}.agst.filmado{background:#1f3a5a;color:#cfe3ff}.agst.faturado{background:#5a4314;color:#ffe2a8}.agst.pago{background:#1f5a34;color:#c9f0d4}
+@media(max-width:600px){
+ .agbar h2{font-size:22px;flex:1 1 100%;order:-1}.agbar .sp{display:none}
+ .agday{min-height:50px;align-items:stretch;padding:4px 0;gap:2px}.agn{align-self:center;padding:0;margin:0!important}.agday.today .agn{padding:0 6px}
+ .agev,.agev.gap{height:4px;min-height:4px;padding:0;font-size:0;margin:0 3px}.agev:not(.st){margin-left:-1px}.agev:not(.en){margin-right:-1px}.agev.sel{box-shadow:none;outline:1px solid var(--ink)}
+ .agwk span{text-align:center;padding:0}.agmore{font-size:9px;text-align:center;padding:0}
+ .agside{max-width:none;position:static;flex-basis:100%}
+ .aglr{grid-template-columns:72px minmax(0,1fr) auto;row-gap:2px}.aglr .pl{display:none}.aglr .agst{grid-column:2/-1;justify-self:start}
+}
+
 #sect{max-width:none;margin:0}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
 .agrid .nm-sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px}
@@ -727,7 +770,7 @@ function route(){
  if(location.hash!==lastHash){lastHash=location.hash;try{$('#home').scrollTop=0;window.scrollTo(0,0)}catch{}}
  const m=location.hash.match(/^#p-([a-z0-9]+)$/i);
  if(m){if(P&&P.id===m[1])return;const d=list.get(m[1]);if(d)openProject(d);else if(S.loaded)location.hash='';else pendingId=m[1]}
- else{const b=location.hash.match(/^#m-([a-z0-9]+)$/i);homeBrand=b?b[1]:null;const o=location.hash.match(/^#orc(?:-(\d{4}))?(?:-(casamentos))?$/);homeOrc=o?(o[1]||'years'):null;homeOrcF=o&&o[1]?(o[2]||null):null;const sc=location.hash.match(/^#(agenda|trabalhos|gastos)(?:-(\d{4}))?$/);homeSec=sc?sc[1]:null;homeSecY=sc?(sc[2]||null):null;if(P)closeProject();else renderHome()}
+ else{const b=location.hash.match(/^#m-([a-z0-9]+)$/i);homeBrand=b?b[1]:null;const o=location.hash.match(/^#orc(?:-(\d{4}))?(?:-(casamentos))?$/);homeOrc=o?(o[1]||'years'):null;homeOrcF=o&&o[1]?(o[2]||null):null;const sc=location.hash.match(/^#(agenda|trabalhos|gastos)(?:-(\d{4}))?$/);homeSec=sc?sc[1]:null;homeSecY=sc?(sc[2]||(sc[1]==='agenda'?String(new Date().getFullYear()):null)):null;if(P)closeProject();else renderHome()}
 }
 function openProject(d){
  if(P&&dirty)persist(clone(P));
@@ -874,19 +917,24 @@ function secNav(){$$('#secNav button').forEach(b=>b.classList.toggle('on',b.data
 function renderSecYears(){
  $('#hhL').innerHTML=`<h1>${SECS[homeSec]}</h1><p>Escolhe o ano.</p>`;$('#hhB').innerHTML=`<button class="btn" data-sy="new">+ Novo ano</button>`;
  const g=$('#plist');g.classList.add('brands');
- g.innerHTML=secYears(homeSec).map(y=>{const d=secDoc(homeSec,y);let sub='';if(homeSec==='agenda'){const n=d.months.reduce((a,l)=>a+l.length,0);sub=n+(n===1?' marcação':' marcações')}else if(homeSec==='trabalhos'){const t=(d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.clients.reduce((a,c)=>a+arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0),0))+agendaJobs(y,d.clients).reduce((a,j)=>a+j.n,0);sub=t?fmtN(t)+' €':'Sem valores'}else{const t=d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);sub=t?fmtN(t)+' €':'Sem valores'}return `<article class="card" data-secy="${esc(y)}"><div class="bw" style="background:#0e0e0e;color:#fff"><b style="font-size:40px;letter-spacing:.02em">${esc(y)}</b></div><div class="ci"><div><h3>${esc(y)}</h3><small>${esc(sub)}</small></div></div></article>`}).join('')+`<article class="card add" data-sy="new"><div class="bw">+</div><div class="ci"><div><h3>Novo ano</h3></div></div></article>`;
+ g.innerHTML=secYears(homeSec).map(y=>{const d=secDoc(homeSec,y);let sub='';if(homeSec==='agenda'){const n=Array.isArray(d.jobs)?d.jobs.length:d.months.reduce((a,l)=>a+l.length,0);sub=n+(n===1?' marcação':' marcações')}else if(homeSec==='trabalhos'){const t=(d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.clients.reduce((a,c)=>a+arr(c.items).reduce((b,i)=>b+(parseNum(i.v)||0),0),0))+agendaJobs(y,d.clients).reduce((a,j)=>a+j.n,0);sub=t?fmtN(t)+' €':'Sem valores'}else{const t=d.months.reduce((a,v)=>a+(parseNum(v)||0),0)||d.cats.reduce((a,c)=>a+(parseNum(c.v)||0),0);sub=t?fmtN(t)+' €':'Sem valores'}return `<article class="card" data-secy="${esc(y)}"><div class="bw" style="background:#0e0e0e;color:#fff"><b style="font-size:40px;letter-spacing:.02em">${esc(y)}</b></div><div class="ci"><div><h3>${esc(y)}</h3><small>${esc(sub)}</small></div></div></article>`}).join('')+`<article class="card add" data-sy="new"><div class="bw">+</div><div class="ci"><div><h3>Novo ano</h3></div></div></article>`;
 }
 function renderSecHeader(){
  const L=$('#hhL'),B=$('#hhB');
+ if(homeSec==='agenda'){L.innerHTML=`<h1>Agenda</h1>`;B.innerHTML='';return}
  L.innerHTML=`<button class="crumb" data-back-sec>← ${SECS[homeSec]}</button><h1>${SECS[homeSec]} ${esc(homeSecY)}</h1><p>${homeSec==='agenda'?'Rodagens, reuniões e dias pessoais.':homeSec==='trabalhos'?'O que faturaste a cada cliente e o que recebeste em cada mês.':'Notas fiscais, gastos por categoria e por mês.'}</p>`;
  B.innerHTML='';
 }
 const MES_S=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 /* trabalhos novos marcados na Agenda (s:true) entram sozinhos nos Trabalhos do mesmo ano */
-function agendaJobs(y,clients){const a=secData.get('agenda/'+y),out=[];if(!a)return out;
- const named=arr(clients).filter(c=>(c.name||'').trim()).sort((p,q)=>q.name.length-p.name.length);
- const find=t=>{const l=String(t||'').toLowerCase();let c=named.find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l))c=named.find(c=>/wedding|casament/i.test(c.name));if(!c)c=named.find(c=>/^outros$/i.test(c.name.trim()));return c?c.id:'__outros'};
- arr(a.months).forEach((L,m)=>arr(L).forEach(r=>{if(!r.s||r.k==='p')return;const n=leadNum(r.v);if(!n)return;out.push({m,r,n,cid:find(r.t)})}));return out}
+function agendaJobs(y,clients){const out=[];if(!secData.get('agenda/'+y))return out;const jobs=agJobs(y);
+ const named=arr(clients).filter(c=>(c.name||'').trim());
+ const outros=named.find(c=>/^outros$/i.test(c.name.trim()));
+ for(const j of jobs){if(!j.auto||!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
+  let c=j.c&&named.find(c=>c.name.trim().toLowerCase()===String(j.c).trim().toLowerCase());
+  if(!c){const l=String(j.t||'').toLowerCase();c=named.slice().sort((a,b)=>b.name.length-a.name.length).find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l+' '+String(j.c).toLowerCase()))c=named.find(c=>/wedding|casament/i.test(c.name))}
+  out.push({m:agD(j.s).getMonth(),r:{d:String(agD(j.s).getDate())+((j.e&&j.e!==j.s)?' a '+agD(j.e).getDate():''),t:(j.t||'')+(j.c&&!c?' ('+j.c+')':'')},n:j.v,cid:c?c.id:(outros?outros.id:'__outros')})}
+ return out}
 function monthsHTML(d,normal,extra){
  const ex=extra||[],mv=d.months.map((v,i)=>{const a=parseNum(v),b=ex[i]||0;return a==null&&!b?null:(a||0)+b}),f=mv.filter(v=>v!=null),tot=f.reduce((a,v)=>a+v,0),max=Math.max(1,...f,normal||0),over=normal?f.filter(v=>v>normal).length:0;
  return `<div class="nnote"><input data-k="note" value="${esc(d.note)}" placeholder="Nota">${normal!=null?`<label>Normal <input class="nv" data-k="normal" value="${esc(fmtN(normal))}"> €</label>`:''}</div>
@@ -896,9 +944,147 @@ function monthsHTML(d,normal,extra){
 function linesCard(o,kind){return `<section class="ncl" data-id="${esc(o.id)}"><div class="nch"><input class="nn" data-k="${kind==='c'?'name':'title'}" value="${esc(kind==='c'?o.name:o.title)}" placeholder="${kind==='c'?'Cliente':'Título'}">${kind==='c'?`<span class="ntot">${fmtN(arr(o.items).reduce((b,i)=>b+(parseNum(i.v)||0),0))} €</span>`:''}<button class="ib" data-delc title="Apagar">×</button></div><textarea class="ninfo" data-k="info" rows="1" placeholder="${kind==='c'?'Empresa, NIF, notas':'Explicação, fórmula, prazos'}">${esc(o.info)}</textarea>`}
 const fitCtx=document.createElement('canvas').getContext('2d');
 function fitIn(t){try{const cs=getComputedStyle(t);fitCtx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const w=fitCtx.measureText(t.value||t.placeholder||' ').width;t.style.width=Math.ceil(w+10)+'px'}catch{}}
+/* ---------- Agenda: calendário do mês, fichas de trabalho e marcação por escrito ---------- */
+const AG_MON=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const AG_MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const AG_WD=['seg','ter','qua','qui','sex','sáb','dom'];
+const AG_ST=[['marcado','Marcado'],['filmado','Filmado'],['faturado','Faturado'],['pago','Pago']];
+const AG_TY=[['rodagem','Rodagem'],['reuniao','Reunião'],['edicao','Edição'],['pessoal','Pessoal']];
+const AG_PAL=['#3d7ff0','#3fae7a','#e0a43a','#8a6be8','#e46a5a','#2bb3c0','#c77dd6','#9aa83a','#5b8def','#d98b3a'];
+const AG={view:'mes',m:{},sel:null,day:null,pv:null};
+try{AG.view=localStorage.getItem('pb.agview')||'mes'}catch{}
+const agISO=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const agD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const agFmt=s=>{if(!s)return'';const d=agD(s);return d.getDate()+' '+AG_MS[d.getMonth()]};
+const agRange=j=>!j.s?'sem dia':(!j.e||j.e===j.s)?agFmt(j.s):(agD(j.s).getMonth()===agD(j.e).getMonth()?agD(j.s).getDate()+' a '+agFmt(j.e):agFmt(j.s)+' a '+agFmt(j.e));
+const agDays=j=>!j.s?0:Math.round((agD(j.e||j.s)-agD(j.s))/864e5)+1;
+function agMonthOf(w){const t=String(w||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(let i=0;i<12;i++){const n=AG_MON[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(t.startsWith(AG_MS[i])||t===n)return i}return -1}
+function agClients(y){const names=[],seen=new Set(),add=n=>{n=String(n||'').trim();if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());names.push(n)}};
+ arr(secData.get('trabalhos/'+y)?.clients).forEach(c=>add(c.name));
+ if(!names.length)for(const [k,v] of secData)if(k.startsWith('trabalhos/'))arr(v.clients).forEach(c=>add(c.name));
+ return names}
+function agColor(j,y){if(j.ty==='pessoal')return'#5f5f5c';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
+function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
+function agGuessType(text,k){const l=String(text||'').toLowerCase();if(k==='p'||/f[ée]rias|viagem|festa|anos |almo[çc]o|jantar|benção|bênção/.test(l))return k==='p'?'pessoal':(/f[ée]rias|viagem/.test(l)?'pessoal':'rodagem');if(/reuni|meet|call|chamada/.test(l))return'reuniao';if(/edit|colorgrad|montagem/.test(l))return'edicao';return'rodagem'}
+/* passa as marcações antigas (texto por mês) para fichas com datas */
+function agMigrate(d,y){const jobs=[];
+ arr(d.months).forEach((L,m)=>arr(L).forEach(r=>{const txt=String(r.d||'');const nums=(txt.match(/\d{1,2}/g)||[]).map(Number);const mons=[...txt.matchAll(/[a-zç]+/gi)].map(x=>agMonthOf(x[0])).filter(i=>i>=0);
+  let s=null,e=null;if(nums.length){const m1=mons.length?mons[0]:m,m2=mons.length?mons[mons.length-1]:m;const yy=Number(y);s=agISO(yy,m1,Math.min(nums[0],31));e=agISO(yy,m2,Math.min(nums[nums.length-1],31));if(e<s)e=s}
+  const vs=String(r.v??'').replace(/^\s*\((.*)\)\s*$/,'$1'),v=leadNum(vs),rest=vs.replace(/^\(?\s*[\d.,]+k?\s*\)?/i,'').replace(/^[\s·(]+|[\s)]+$/g,'');
+  jobs.push({id:r.id||uid(),t:String(r.t||''),c:r.k==='p'?'':agGuessClient(r.t,y),ty:agGuessType(r.t,r.k),s,e,m:s?undefined:m,place:'',v:v||null,st:r.x?'filmado':'marcado',notes:rest,auto:!!r.s})}));
+ return jobs}
+function agJobs(y){const d=secDoc('agenda',y);if(!Array.isArray(d.jobs)){d.jobs=agMigrate(d,y);secSave('agenda',y)}return d.jobs}
+function agFind(id){for(const [k,v] of secData)if(k.startsWith('agenda/')&&Array.isArray(v.jobs)){const j=v.jobs.find(x=>x.id===id);if(j)return{j,y:k.split('/')[1],d:v}}return null}
+/* lê frases como "de 5 a 8 janeiro filmar Hyatt com BasicMethod em Vilamoura, 1200" */
+function agParse(text,y,dm){let t=' '+String(text||'').replace(/\s+/g,' ').trim()+' ';const out={t:'',c:'',ty:'rodagem',s:null,e:null,place:'',v:null,st:'marcado'};const Y=Number(y);
+ const MON='(jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\\.?';
+ const cut=re=>{const m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
+ const today=new Date();let m;
+ const MO='(?:'+MON+')';
+ if((m=t.match(new RegExp('(?:\\bdias?\\s+|\\bde\\s+)?(\\d{1,2})\\s*(?:de\\s+)?'+MO+'?\\s*(?:a|até|-|–)\\s*(\\d{1,2})\\s*(?:de\\s+)?'+MO+'?(?=[\\s,.]|$)','i')))&&(m[2]||m[3]&&m[4])){t=t.replace(m[0],' ');const m1=agMonthOf(m[2]||m[4]),m2=agMonthOf(m[4]||m[2]);out.s=agISO(Y,m1,+m[1]);out.e=agISO(Y,m2,+m[3])}
+ else if((m=cut(new RegExp('(?:\\bdias?\\s+)?((?:\\d{1,2}\\s*,\\s*)*\\d{1,2})\\s+e\\s+(\\d{1,2})\\s*(?:de\\s+)?'+MON+'(?=[\\s,.]|$)','i')))){const ns=[...m[1].split(/\s*,\s*/).map(Number),+m[2]],mi=agMonthOf(m[3]);out.s=agISO(Y,mi,Math.min(...ns));out.e=agISO(Y,mi,Math.max(...ns))}
+ else if((m=cut(new RegExp('(?:\\bdia\\s+)?(\\d{1,2})\\s*(?:de\\s+)?'+MON+'(?=[\\s,.]|$)','i')))){const mi=agMonthOf(m[2]);out.s=out.e=agISO(Y,mi,+m[1])}
+ else if((m=cut(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/))){out.s=out.e=agISO(Y,+m[2]-1,+m[1])}
+ else if((m=cut(/\bdias?\s+(\d{1,2})(?:\s*(?:a|e|-)\s*(\d{1,2}))?\b/i))){out.s=agISO(Y,dm,+m[1]);out.e=agISO(Y,dm,+(m[2]||m[1]))}
+ else if((m=cut(/\b(hoje|amanh[ãa])\b/i))){const d=new Date(today);if(/amanh/i.test(m[1]))d.setDate(d.getDate()+1);out.s=out.e=agISO(d.getFullYear(),d.getMonth(),d.getDate())}
+ if(out.e&&out.s&&out.e<out.s){const d=agD(out.e);out.e=agISO(d.getFullYear()+1,d.getMonth(),d.getDate())}
+ if((m=cut(/\b(pago|faturado|filmado)\b/i)))out.st=m[1].toLowerCase();
+ if((m=cut(/(?:,|\bvalor\b|\bpor\b|\bpre[çc]o\b)?\s*(\d[\d.\s]*(?:,\d+)?)\s*(?:€|euros?)?\s*$/i))){const n=parseNum(m[1].replace(/\s/g,''));if(n!=null&&n>=10)out.v=n;else t+=m[0]}
+ if((m=t.match(/\s(?:em|no|na|nos|nas)\s+([^,]+?)(?=\s+com\s|,|$|\s+por\s)/i))){out.place=m[1].trim();t=t.replace(m[0],' ')}
+ out.c=agGuessClient(t,y);
+ if(out.c){t=t.replace(new RegExp('\\s(?:com|para|da|do|de)\\s+'+out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s|,|$)','i'),' ').replace(new RegExp(out.c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ')}
+ out.ty=agGuessType(t);
+ out.t=t.replace(/^\s*(?:de|dia|no|em)\s+/i,' ').replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(.)/,c=>c.toUpperCase());
+ if(!out.t)out.t=out.c||'Trabalho';
+ return out}
+function agPreviewText(p){if(!p)return'';return[p.t,p.c,p.s?agRange(p):'sem data',p.place,p.v!=null?fmtN(p.v)+' €':'',AG_ST.find(x=>x[0]===p.st)?.[1]].filter(Boolean).join(' · ')}
+async function agAskClaude(text,y){if(!S.sample)return null;
+ const today=new Date();const prompt=`Hoje é ${agISO(today.getFullYear(),today.getMonth(),today.getDate())}. O ano da agenda aberta é ${y}. Clientes conhecidos: ${agClients(y).join(', ')||'nenhum'}.
+Lê esta marcação de um videógrafo e responde SÓ com um objeto JSON, sem mais nada: {"t":"título curto","c":"cliente (um dos conhecidos, ou vazio)","ty":"rodagem|reuniao|edicao|pessoal","s":"AAAA-MM-DD","e":"AAAA-MM-DD","place":"local ou vazio","v":número ou null,"st":"marcado|filmado|faturado|pago","notes":"horas ou outros detalhes, ou vazio"}.
+Marcação: """${String(text).slice(0,500)}"""`;
+ try{const r=await S.sample([{role:'user',content:prompt}],{cache:false});const m=String(r.text||'').match(/\{[\s\S]*\}/);if(!m)return null;const o=JSON.parse(m[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(o.s||''))return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(o.e||''))o.e=o.s;
+  return{t:String(o.t||'Trabalho').slice(0,120),c:String(o.c||''),ty:AG_TY.some(x=>x[0]===o.ty)?o.ty:'rodagem',s:o.s,e:o.e<o.s?o.s:o.e,place:String(o.place||''),v:typeof o.v==='number'?o.v:parseNum(o.v),st:AG_ST.some(x=>x[0]===o.st)?o.st:'marcado',notes:String(o.notes||'')}}catch{return null}}
+async function agCreate(text){const y=homeSecY,dm=AG.m[y]??0,msg=$('#agmsg');let p=agParse(text,y,dm);
+ if(!p.s&&S.sample){if(msg)msg.textContent='A perguntar ao Claude…';const c=await agAskClaude(text,y);if(c)p=c}
+ if(!p.s){if(msg)msg.textContent='Não percebi a data. Escreve por exemplo: 5 a 8 jan Hyatt com BasicMethod em Vilamoura, 1200';return}
+ const jy=p.s.slice(0,4),j={id:uid(),notes:'',...p,auto:true};agJobs(jy).push(j);secSave('agenda',jy);
+ AG.sel=j.id;AG.day=j.s;AG.m[jy]=agD(j.s).getMonth();$('#agq').value='';AG.pv=null;
+ toast('Marcado: '+agPreviewText(j));if(jy!==homeSecY){location.hash='#agenda-'+jy;return}renderSec()}
+function agLanes(week,jobs){const ws=week[0],we=week[6],list=jobs.filter(j=>j.s&&j.s<=we&&(j.e||j.s)>=ws).sort((a,b)=>a.s.localeCompare(b.s)||agDays(b)-agDays(a)||a.id.localeCompare(b.id));const lanes=[],at=new Map();
+ for(const j of list){let l=0;while(lanes[l]&&lanes[l].some(o=>!(o.e<j.s||o.s>(j.e||j.s))))l++;(lanes[l]=lanes[l]||[]).push({s:j.s<ws?ws:j.s,e:(j.e||j.s)>we?we:(j.e||j.s)});at.set(j.id,l)}return{list,at,n:lanes.length}}
+function agSide(y,jobs){const j=AG.sel&&jobs.find(x=>x.id===AG.sel);const cl=agClients(y);
+ if(j){const col=agColor(j,y);return `<div class="agf" data-j="${esc(j.id)}">
+  <div class="agfh"><span class="agcl" style="background:${col}">${esc(j.c||(j.ty==='pessoal'?'Pessoal':'Sem cliente'))}</span><button class="ib" data-agclose title="Fechar">×</button></div>
+  <input class="agt" data-f="t" value="${esc(j.t)}" placeholder="O que é" aria-label="O que é">
+  <p class="agsub">${esc(agRange(j))}${agDays(j)>1?` · ${agDays(j)} dias`:''}</p>
+  <div class="agl">Cliente</div><div class="agchips">${cl.map(n=>`<button class="agchip${n.toLowerCase()===String(j.c).toLowerCase()?' on':''}" data-agc="${esc(n)}" style="${n.toLowerCase()===String(j.c).toLowerCase()?`background:${agColor({c:n},y)};border-color:transparent;color:#fff`:''}">${esc(n)}</button>`).join('')}<button class="agchip${!j.c?' on':''}" data-agc="">Nenhum</button></div>
+  <div class="agl">Tipo</div><div class="agseg">${AG_TY.map(([k,l])=>`<button class="${j.ty===k?'on':''}" data-agty="${k}">${l}</button>`).join('')}</div>
+  <div class="ag2"><label>De<input type="date" data-f="s" value="${esc(j.s||'')}"></label><label>Até<input type="date" data-f="e" value="${esc(j.e||j.s||'')}"></label></div>
+  <div class="ag2"><label>Local<input data-f="place" value="${esc(j.place||'')}" placeholder="Ex.: Lisboa"></label><label>Valor<input data-f="v" inputmode="decimal" value="${esc(j.v==null?'':fmtN(j.v))}" placeholder="€"></label></div>
+  <div class="agl">Estado</div><div class="agseg st">${AG_ST.map(([k,l])=>`<button class="${(j.st||'marcado')===k?'on':''}" data-agst="${k}">${l}</button>`).join('')}</div>
+  <label class="agnl">Notas<textarea data-f="notes" rows="3" placeholder="Equipamento, contactos, horários…">${esc(j.notes||'')}</textarea></label>
+  <label class="agck"><input type="checkbox" data-f="auto" ${j.auto?'checked':''}> Contar nos Trabalhos de ${esc((j.s||homeSecY+'').slice(0,4))}</label>
+  <button class="btn sm agdel" data-agdel>Apagar</button></div>`}
+ const day=AG.day,list=day?jobs.filter(x=>x.s&&x.s<=day&&(x.e||x.s)>=day):[];
+ const up=jobs.filter(x=>x.s&&(x.e||x.s)>=agISO(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())).sort((a,b)=>a.s.localeCompare(b.s)).slice(0,6);
+ const row=x=>`<button class="agrow" data-agj="${esc(x.id)}"><i style="background:${agColor(x,y)}"></i><span><b>${esc(x.t||'Sem título')}</b><small>${esc([agRange(x),x.c,x.place].filter(Boolean).join(' · '))}</small></span>${x.v!=null?`<em>${fmtN(x.v)} €</em>`:''}</button>`;
+ return day?`<div class="agl">${esc(agD(day).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))}</div>${list.map(row).join('')||'<p class="agsub">Nada marcado.</p>'}<button class="btn sm" data-agnew="${esc(day)}">+ Trabalho neste dia</button>`
+  :`<div class="agl">Próximos</div>${up.map(row).join('')||'<p class="agsub">Nada marcado para os próximos dias.</p>'}<p class="agsub" style="margin-top:14px">Clica num dia para ver ou marcar, ou escreve em baixo.</p>`}
+function renderAgenda(el,y){
+ const fa=document.activeElement;if(fa&&el.contains(fa)&&fa!==document.body){try{fa.blur()}catch{}}
+ const jobs=agJobs(y),today=new Date(),tISO=agISO(today.getFullYear(),today.getMonth(),today.getDate());
+ if(AG.m[y]==null)AG.m[y]=String(today.getFullYear())===y?today.getMonth():0;
+ const m=AG.m[y],ms=agISO(+y,m,1),me=agISO(+y,m,new Date(+y,m+1,0).getDate());
+ const inM=jobs.filter(j=>j.s?j.s<=me&&(j.e||j.s)>=ms:j.m===m),mT=inM.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.s>=ms&&j.v?j.v:0),0),nJ=inM.filter(j=>j.ty!=='pessoal').length;
+ const bar=`<div class="agbar"><div class="agnav"><button class="ib" data-agm="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-agm="0">Hoje</button><button class="ib" data-agm="1" aria-label="Mês seguinte">›</button></div><h2>${MESES[m]} ${esc(y)}<small>${nJ} ${nJ===1?'trabalho':'trabalhos'}${mT?' · '+fmtN(mT)+' €':''}</small></h2><span class="sp"></span><button class="btn pri sm" data-agnew="${esc(AG.day||(String(today.getFullYear())===y&&today.getMonth()===m?tISO:ms))}">+ Trabalho</button></div>`;
+ const cmd=`<div class="agcmd"><div class="agpv" id="agpv">${AG.pv?`<span>Vai criar</span>${esc(agPreviewText(AG.pv))}`:''}</div><div class="agin"><input id="agq" placeholder="Ex.: 5 a 8 jan filmar Hyatt com BasicMethod em Vilamoura, 1200" autocomplete="off" aria-label="Marcar por escrito"><button class="btn pri" data-agsend aria-label="Marcar">↑</button></div><p class="agsub" id="agmsg"></p></div>`;
+ let main='';
+ if(AG.view==='lista'){
+  main=`<div class="aglist alist"><p class="ytot">Lista do ano ${esc(y)}</p>${MESES.map((mn,i)=>{const L=jobs.filter(j=>j.s?agD(j.s).getMonth()===i&&j.s.slice(0,4)===y:j.m===i).sort((a,b)=>(a.s||'').localeCompare(b.s||''));const tot=L.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.v?j.v:0),0);
+   return `<section class="nm-sec${!L.length?' empty':''}"><h3 class="nm">${mn}${tot?`<small>${fmtN(tot)} €</small>`:''}</h3>${L.length?`<ul>${L.map(j=>`<li class="agli${j.ty==='pessoal'?' np':''}${j.id===AG.sel?' on':''}"><button data-agj="${esc(j.id)}"><span class="d">${esc(agRange(j))}</span> ${esc(j.t||'Sem título')}${j.c&&!String(j.t).toLowerCase().includes(String(j.c).toLowerCase())?` <span class="c">com ${esc(j.c)}</span>`:''}${j.place?` <span class="c">em ${esc(j.place)}</span>`:''}${j.v!=null?` <span class="v">${fmtN(j.v)}</span>`:''}${(j.st&&j.st!=='marcado')?` <em class="agst ${esc(j.st)}">${esc(AG_ST.find(x=>x[0]===j.st)?.[1]||'')}</em>`:''}</button></li>`).join('')}</ul>`:''}</section>`}).join('')}</div>`;
+ }else{
+  const first=new Date(+y,m,1),off=(first.getDay()+6)%7,start=new Date(+y,m,1-off),weeks=[];
+  for(let w=0;w<6;w++){const wk=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+w*7+i);wk.push(agISO(d.getFullYear(),d.getMonth(),d.getDate()))}if(w>=4&&agD(wk[0]).getMonth()!==m)break;weeks.push(wk)}
+  const all=[];for(const [k,v] of secData)if(k.startsWith('agenda/')){agJobs(k.split('/')[1]);all.push(...v.jobs)}
+  main=`<div class="agwk">${AG_WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="aggrid" style="grid-template-rows:repeat(${weeks.length},minmax(0,1fr))">${weeks.map(wk=>{const L=agLanes(wk,all),shown=Math.min(L.n,3);
+   return wk.map(ds=>{const dd=agD(ds),here=L.list.filter(j=>j.s<=ds&&(j.e||j.s)>=ds),more=here.filter(j=>L.at.get(j.id)>=3).length;
+    const lanes=[];for(let l=0;l<shown;l++){const j=here.find(x=>L.at.get(x.id)===l);if(!j){lanes.push('<span class="agev gap"></span>');continue}
+     const st=j.s===ds||ds===wk[0],en=(j.e||j.s)===ds||ds===wk[6],col=agColor(j,y);
+     lanes.push(`<button class="agev${st?' st':''}${en?' en':''}${j.id===AG.sel?' sel':''}${(j.st==='pago'||j.st==='faturado')?' done':''}" data-agj="${esc(j.id)}" style="--c:${col}" title="${esc(j.t+' · '+agRange(j))}">${st?esc(j.t||'Sem título'):'&nbsp;'}</button>`)}
+    return `<div class="agday${dd.getMonth()!==m?' out':''}${ds===tISO?' today':''}${ds===AG.day?' on':''}" data-agday="${ds}"><span class="agn">${dd.getDate()}</span>${lanes.join('')}${more?`<span class="agmore">+${more}</span>`:''}</div>`}).join('')}).join('')}</div>`;
+  const nod=jobs.filter(j=>!j.s&&j.m===m);if(nod.length)main+=`<p class="agsub">Sem dia certo: ${nod.map(j=>`<button class="agchip" data-agj="${esc(j.id)}">${esc(j.t)}</button>`).join(' ')}</p>`;
+ }
+ el.innerHTML=`<button class="agi${AG.view==='lista'?' on':''}" data-agv="${AG.view==='lista'?'mes':'lista'}" title="${AG.view==='lista'?'Voltar ao calendário':'Ver o ano em lista'}" aria-label="${AG.view==='lista'?'Voltar ao calendário':'Ver o ano em lista'}">i</button><div class="ag">${bar}<div class="agwrap"><div class="agmain">${main}${cmd}</div><aside class="agside">${agSide(y,jobs)}</aside></div></div>`;
+}
+function agSet(j,y,k,v){if(k==='v')v=parseNum(v);if(k==='auto')v=!!v;if((k==='s'||k==='e')&&!v)return;j[k]=v;if(k==='s'&&(!j.e||j.e<j.s))j.e=j.s;if(k==='e'&&j.s&&v<j.s)j.e=j.s;
+ if(k==='s'&&j.s.slice(0,4)!==y){const from=secDoc('agenda',y);from.jobs=from.jobs.filter(x=>x!==j);secSave('agenda',y);const ny=j.s.slice(0,4);agJobs(ny).push(j);secSave('agenda',ny);return ny}
+ secSave('agenda',y);return y}
+$('#sect').addEventListener('click',async e=>{if(homeSec!=='agenda'||!e.target.closest('.ag'))return;const t=e.target,y=homeSecY;
+ const go=t.closest('[data-agm]');if(go){const n=+go.dataset.agm;if(!n){const d=new Date();if(String(d.getFullYear())!==y){location.hash='#agenda-'+d.getFullYear();return}AG.m[y]=d.getMonth();AG.day=agISO(d.getFullYear(),d.getMonth(),d.getDate())}else{let m=(AG.m[y]??0)+n;if(m<0||m>11){const ny=String(+y+(m<0?-1:1));AG.m[ny]=m<0?11:0;location.hash='#agenda-'+ny;return}AG.m[y]=m}renderSec();return}
+ const v=t.closest('[data-agv]');if(v){AG.view=v.dataset.agv;try{localStorage.setItem('pb.agview',AG.view)}catch{}renderSec();return}
+ const jb=t.closest('[data-agj]');if(jb){AG.sel=jb.dataset.agj;renderSec();if(innerWidth<=900)$('.agside')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const nw=t.closest('[data-agnew]');if(nw){const s=nw.dataset.agnew,jy=s.slice(0,4),j={id:uid(),t:'',c:'',ty:'rodagem',s,e:s,place:'',v:null,st:'marcado',notes:'',auto:true};agJobs(jy).push(j);secSave('agenda',jy);AG.sel=j.id;AG.day=s;renderSec();setTimeout(()=>$('.agt')?.focus(),30);return}
+ if(t.closest('[data-agclose]')){AG.sel=null;renderSec();return}
+ if(t.closest('[data-agsend]')){agCreate($('#agq').value);return}
+ const f=AG.sel&&agFind(AG.sel);
+ if(f){const c=t.closest('[data-agc]');if(c){f.j.c=c.dataset.agc;secSave('agenda',f.y);renderSec();return}
+  const ty=t.closest('[data-agty]');if(ty){f.j.ty=ty.dataset.agty;secSave('agenda',f.y);renderSec();return}
+  const st=t.closest('[data-agst]');if(st){f.j.st=st.dataset.agst;secSave('agenda',f.y);renderSec();return}
+  if(t.closest('[data-agdel]')){if(!confirmDel())return;f.d.jobs=f.d.jobs.filter(x=>x!==f.j);secSave('agenda',f.y);AG.sel=null;renderSec();return}}
+ const day=t.closest('[data-agday]');if(day&&!t.closest('.agev')){AG.day=day.dataset.agday===AG.day?null:day.dataset.agday;AG.sel=null;renderSec()}
+});
+$('#sect').addEventListener('input',e=>{if(homeSec!=='agenda')return;const t=e.target;
+ if(t.id==='agq'){const p=t.value.trim()?agParse(t.value,homeSecY,AG.m[homeSecY]??0):null;AG.pv=p&&p.s?p:null;const pv=$('#agpv');if(pv)pv.innerHTML=AG.pv?`<span>Vai criar</span>${esc(agPreviewText(AG.pv))}`:(p?'<span class="no">Falta a data</span>'+esc(agPreviewText(p)):'');const msg=$('#agmsg');if(msg)msg.textContent='';return}
+ const k=t.dataset?.f;if(!k||!AG.sel)return;const f=agFind(AG.sel);if(!f)return;
+ if(k==='s'||k==='e'||k==='auto'){const ny=agSet(f.j,f.y,k,k==='auto'?t.checked:t.value);if(ny!==f.y){location.hash='#agenda-'+ny;return}renderSec();return}
+ agSet(f.j,f.y,k,t.value)});
+
+$('#sect').addEventListener('keydown',e=>{if(homeSec==='agenda'&&e.target.id==='agq'&&e.key==='Enter'){e.preventDefault();agCreate(e.target.value)}});
+
 function renderSec(){
  const el=$('#sect'),s=homeSec,y=homeSecY,d=secDoc(s,y);renderSecHeader();
- if(s==='agenda'){
+ if(s==='agenda'){renderAgenda(el,y);return}
+ if(s==='agenda_old'){
   const today=new Date(),isY=String(today.getFullYear())===y;
   let yT=0;for(const L of d.months)for(const r of L){if(r.k==='p')continue;const n=leadNum(r.v);if(n)yT+=n}
   const sz=(v,p)=>Math.max(String(v||'').length||String(p||'').length,1)+1,ML=/(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/i;
@@ -1683,7 +1869,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23c';
+const APPV='2026-12-23d';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
