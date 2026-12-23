@@ -966,7 +966,7 @@ function agClients(y){const names=[],seen=new Set(),add=n=>{n=String(n||'').trim
  return names}
 function agColor(j,y){if(j.ty==='pessoal')return'#2f9e57';const c=String(j.c||'');if(/wedding|casament/i.test(c))return'#d4568a';if(!c)return'#7a7a75';const L=agClients(y),i=L.findIndex(n=>n.toLowerCase()===c.toLowerCase());return AG_PAL[(i<0?c.length:i)%AG_PAL.length]}
 /* nomes que pertencem a um cliente: marcas e eventos que filmas para ele */
-const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod'};
+const AG_ALIAS={'arrow':'BasicMethod','hyatt':'BasicMethod','bpf':'BasicMethod','lisboa racket centre':'LRC','lisboa racket center':'LRC','racket centre':'LRC'};
 function agGuessClient(text,y){const l=String(text||'').toLowerCase();const L=agClients(y).sort((a,b)=>b.length-a.length);let c=L.find(n=>l.includes(n.toLowerCase()));
  if(!c){for(const [w,n] of Object.entries(AG_ALIAS))if(new RegExp('(^|[^a-zà-ú])'+w+'([^a-zà-ú]|$)','i').test(l)){c=L.find(x=>x.toLowerCase()===n.toLowerCase())||n;break}}if(!c&&/casament|wedding/.test(l))c=L.find(n=>/wedding|casament/i.test(n))||'Weddings';return c||''}
 function agGuessType(text,k){const l=String(text||'').toLowerCase();if(k==='p'||/\bpessoal\b|f[ée]rias|fam[ií]lia|viagem/.test(l))return'pessoal';if(/reuni|meet|call|chamada/.test(l))return'reuniao';if(/edi[çc][ãa]o|editar|edit|colorgrad|color grading|montagem/.test(l))return'edicao';return'rodagem'}
@@ -1874,7 +1874,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23g';
+const APPV='2026-12-23h';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
