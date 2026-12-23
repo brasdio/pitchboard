@@ -288,6 +288,7 @@ input[type=color]{width:36px;height:30px;border:1px solid var(--line);border-rad
 }
 
 @media(max-width:600px){
+ #status{display:none}#ptitle{order:-1;flex:1 1 100%;min-width:0;font-size:16px}#pages input{display:none}
  #home{padding:24px 14px 96px}
  .nt input,.nt textarea,.nt select{font-size:16px}
  .nm-sec .nr{flex-wrap:wrap;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--line)}
@@ -720,7 +721,7 @@ function pickFiles(cb,multi=true){const fi=$('#fileIn');fi.multiple=multi;fi.val
 /* ---------- navegação ---------- */
 let lastHash=null;
 function phoneVP(){if(!STANDALONE||Math.min(screen.width,screen.height)>820)return;const m=document.querySelector('meta[name=viewport]');if(!m)return;
- const want=/^#p-/.test(location.hash)?'width=1280':'width=device-width,initial-scale=1';if(m.content!==want)m.content=want}
+ const want='width=device-width,initial-scale=1';if(m.content!==want)m.content=want}
 function route(){
  phoneVP();
  if(location.hash!==lastHash){lastHash=location.hash;try{$('#home').scrollTop=0;window.scrollTo(0,0)}catch{}}
@@ -1682,7 +1683,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23b';
+const APPV='2026-12-23c';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
