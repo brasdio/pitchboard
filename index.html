@@ -937,15 +937,15 @@ function trabDiff(d,jobs,total,mtot,y){if(+y<2027||Math.round(total)===Math.roun
  d.months.forEach((v,i)=>{const n=parseNum(v);if(n!=null&&Math.round(n)!==Math.round(am[i]))L.push(`${MESES[i]}: escreveste ${fmtN(n)} € no mês, mas a Agenda${ret?' com a avença':''} dá ${fmtN(am[i])} €.`)});
  for(const c of d.clients)for(const it of arr(c.items)){const n=parseNum(it.v);if(n)L.push(`${esc(c.name)}: ${fmtN(n)} € escritos à mão no cliente${it.desc?' ('+esc(it.desc)+')':''}, sem mês. Contam em Por clientes mas não nos meses.`)}
  const df=total-mtot;return `<div class="ndiff"><b>Não bate certo: ${df>0?'Por clientes tem mais':'Recebido por meses tem mais'} ${fmtN(Math.abs(df))} €.</b>${L.length?`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`}
-function agendaJobs(y,clients){const out=[];agNewCl=false;if(!secData.get('agenda/'+y))return out;const jobs=agJobs(y);
+function agendaJobs(y,clients){const out=[];agNewCl=false;const jobs=[...(secData.get('agenda/'+y)?agJobs(y):[]),...(secData.get('agenda/'+(+y-1))?agJobs(String(+y-1)):[])];if(!jobs.length)return out;
  const named=arr(clients).filter(c=>(c.name||'').trim());
  const outros=named.find(c=>/^outros$/i.test(c.name.trim()));
- for(const j of jobs){if(!(j.auto||+y>=2027)||!j.s||j.ty==='pessoal'||!(j.v>0)||j.s.slice(0,4)!==String(y))continue;
+ for(const j of jobs){if(!(j.auto||+y>=2027)||!j.s||j.ty==='pessoal'||!(j.v>0)||(j.e||j.s).slice(0,4)!==String(y))continue;
   let c=j.c&&named.find(c=>c.name.trim().toLowerCase()===String(j.c).trim().toLowerCase());
   if(!c){const l=String(j.t||'').toLowerCase();c=named.slice().sort((a,b)=>b.name.length-a.name.length).find(c=>l.includes(c.name.trim().toLowerCase()));if(!c&&/casament|wedding/.test(l+' '+String(j.c).toLowerCase()))c=named.find(c=>/wedding|casament|brasdiofilms/i.test(c.name))}
   if(!c&&j.c&&!/^outros$/i.test(String(j.c).trim())&&(agClients(String(Number(y)-1)).concat(agClients(y))).some(n=>n.toLowerCase()===String(j.c).trim().toLowerCase())&&Array.isArray(clients)){c={id:uid(),name:String(j.c).trim(),info:'',items:[],pend:false};clients.push(c);named.push(c);agNewCl=true}
   if(c&&parseNum(c.monthly)>0)continue;
-  out.push({m:agD(j.s).getMonth(),r:{d:String(agD(j.s).getDate())+((j.e&&j.e!==j.s)?' a '+agD(j.e).getDate():''),t:(j.t||'')+(j.c&&!c?' ('+j.c+')':'')},n:j.v,cid:c?c.id:(outros?outros.id:'__outros')})}
+  out.push({m:agD(j.e||j.s).getMonth(),r:{d:agRange(j),t:(j.t||'')+(j.c&&!c?' ('+j.c+')':'')},n:j.v,cid:c?c.id:(outros?outros.id:'__outros')})}
  if(agNewCl)setTimeout(()=>secSave('trabalhos',y),0);
  return out}
 function monthsHTML(d,normal,extra){
@@ -1065,7 +1065,7 @@ function renderAgenda(el,y){
  const jobs=agJobs(y),today=new Date(),tISO=agISO(today.getFullYear(),today.getMonth(),today.getDate());
  if(AG.m[y]==null)AG.m[y]=String(today.getFullYear())===y?today.getMonth():0;
  const m=AG.m[y],ms=agISO(+y,m,1),me=agISO(+y,m,new Date(+y,m+1,0).getDate());
- const inM=jobs.filter(j=>j.s?j.s<=me&&(j.e||j.s)>=ms:j.m===m),mT=inM.reduce((a,j)=>a+(j.ty!=='pessoal'&&j.s>=ms&&j.v?j.v:0),0),nJ=inM.filter(j=>j.ty!=='pessoal').length;
+ const inM=jobs.filter(j=>j.s?j.s<=me&&(j.e||j.s)>=ms:j.m===m),mT=inM.reduce((a,j)=>a+(j.ty!=='pessoal'&&(j.e||j.s)>=ms&&(j.e||j.s)<=me&&j.v?j.v:0),0),nJ=inM.filter(j=>j.ty!=='pessoal').length;
  const avs=arr(secData.get('trabalhos/'+y)?.clients).filter(c=>parseNum(c.monthly)>0).map(c=>({n:String(c.name||'').trim(),v:parseNum(c.monthly)})),avT=avs.reduce((a,x)=>a+x.v,0),mTT=mT+avT;
  const avH=avs.length?`<div class="agav">${avs.map(a=>`<span style="--c:${agColor({c:a.n},y)}">Avença ${esc(a.n)} <b>${fmtN(a.v)} €</b></span>`).join('')}</div>`:'';
  const bar=`<div class="agbar"><div class="agnav"><button class="ib" data-agm="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-agm="0">Hoje</button><button class="ib" data-agm="1" aria-label="Mês seguinte">›</button></div><h2>${MESES[m]} ${esc(y)}<small>${nJ} ${nJ===1?'trabalho':'trabalhos'}${mTT?' · '+fmtN(mTT)+' €':''}</small></h2><span class="sp"></span><button class="btn pri sm" data-agnew="${esc(AG.day||(String(today.getFullYear())===y&&today.getMonth()===m?tISO:ms))}">+ Trabalho</button></div>`;
@@ -1131,7 +1131,7 @@ function renderSec(){
   const cls=d.clients.filter(c=>!c.pend);if(byC.__outros)cls.push({id:'__outros',name:'Outros',info:'Trabalhos da Agenda sem cliente reconhecido',items:[],virt:1});
   const total=cls.reduce((a,c)=>a+ctot(c),0),mtot=d.months.reduce((a,v)=>a+(parseNum(v)||0),0)+mex.reduce((a,v)=>a+v,0);
   const cmax=Math.max(1,...cls.map(ctot));
-  const jobLi=j=>`<li class="nr auto" title="Vem da Agenda. Muda-o lá."><span class="nv2">${fmtN(j.n)}</span><span class="nx">${esc((j.r.d?j.r.d+' ':'')+MES_S[j.m])} · ${esc(j.r.t)}</span><span class="atag">Agenda</span></li>`;
+  const jobLi=j=>`<li class="nr auto" title="Vem da Agenda. Muda-o lá."><span class="nv2">${fmtN(j.n)}</span><span class="nx">${esc(j.r.d)} · ${esc(j.r.t)}</span><span class="atag">Agenda</span></li>`;
   const card=c=>{const t=ctot(c);if(c.virt)return `<section class="ncl"><div class="nch"><span class="nn">${esc(c.name)}</span><span class="ntot">${fmtN(t)} €</span></div><p class="mute" style="margin:2px 0 6px">${esc(c.info)}</p><ul>${byC[c.id].map(jobLi).join('')}</ul></section>`;return linesCard(c,'c').replace(/<span class="ntot">[^<]*<\/span>/,`<span class="ntot">${fmtN(t)} €</span>`)+`<label class="nmon">Avença mensal<input class="nv2" data-k="monthly" value="${esc(c.monthly==null?'':fmtN(parseNum(c.monthly)))}" placeholder="—"> €${parseNum(c.monthly)>0?`<small>· ${fmtN(parseNum(c.monthly)*12)} € no ano, a Agenda não soma valores deste cliente</small>`:''}</label><div class="nshare" title="${total?Math.round(t/total*100):0}% do total por clientes"><i style="width:${t/cmax*100}%"></i><span>${total?Math.round(t/total*100):0}%</span></div><ul>${arr(c.items).map(i=>`<li class="nr" data-iid="${esc(i.id)}"><input class="nv2" data-k="v" value="${esc(fmtN(parseNum(i.v)))}" placeholder="valor"><input class="nx" data-k="desc" value="${esc(i.desc)}" placeholder="descrição (opcional)"><button class="ib" data-deli title="Apagar">×</button></li>`).join('')}${(byC[c.id]||[]).map(jobLi).join('')}</ul><button class="nadd" data-addi>+ Valor</button></section>`};
   const act=cls;
   el.innerHTML=`<div class="nt"><div class="nsum"><div><span>Por clientes</span><b>${fmtN(total)} €</b></div><div><span>Recebido por meses</span><b>${fmtN(mtot)} €</b></div><div><span>Clientes</span><b>${act.length}</b></div></div>${trabDiff(d,jobs,total,mtot,y)}<div class="cgrid">${act.map(card).join('')}</div><button class="btn sm" data-addc style="margin-top:12px">+ Cliente</button><h3 class="nm" style="margin-top:44px">Por meses</h3>${monthsHTML(d,null,mex)}<p class="mute" style="margin-top:20px">Os trabalhos da Agenda com valor entram aqui sozinhos, no cliente da ficha. Sem cliente, vão para Outros. Nos meses em que já escreveste o valor recebido, conta o teu valor; se não bater certo com a Agenda, aparece um aviso em cima a dizer porquê. Em 2026, as marcações que vieram do Notion já estavam nos valores e não contam outra vez.</p></div>`;
@@ -1902,7 +1902,7 @@ async function ghStoreBlob(blob){
  try{const c=await caches.open('pb-blobs');await c.put(new Request(location.origin+'/_blob/'+id),new Response(blob,{headers:{'Content-Type':blob.type||sniffType(u8)}}))}catch{}
  return'/_blob/'+id;
 }
-const APPV='2026-12-23t';
+const APPV='2026-12-23u';
 async function phoneUpdateCheck(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('pb.up.'+m[1])){sessionStorage.setItem('pb.up.'+m[1],'1');location.reload()}}catch{}}
 async function startPhone(){
  document.body.classList.add('phone');
